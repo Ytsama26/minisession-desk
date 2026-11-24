@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from html5validator import Validator
 from test_app import account, event, book, create_app
+from test_travel import mobile_event, mobile_booking, stored, review
 
 
 def main():
@@ -32,6 +33,15 @@ def main():
         pages["confirmation"] = book(app, guest, item["id"])
         pages["manage"] = owner.get(f"/events/{item['id']}/manage")
         pages["duplicate-error"] = book(app, app.test_client(), item["id"])
+        mobile = mobile_event(app, owner)
+        client = app.test_client()
+        pages["mobile-public"] = client.get(f"/sessions/{mobile['id']}")
+        pages["mobile-pending"] = mobile_booking(app, client, mobile)
+        booking = stored(app)
+        pages["travel-review"] = owner.get(f"/bookings/{booking['id']}/review")
+        pages["mobile-manage"] = owner.get(f"/events/{mobile['id']}/manage")
+        review(app, owner, booking, distance_km="140")
+        pages["revised-quote"] = client.get(f"/confirmation/{booking['id']}")
         files = []
         for name, response in pages.items():
             path = output / f"{name}.html"

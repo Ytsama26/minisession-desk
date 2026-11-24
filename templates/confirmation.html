@@ -1,5 +1,43 @@
 {% extends 'base.html' %}
-{% block title %}Booking confirmed · MiniSession Desk{% endblock %}
+{% block title %}Your booking · MiniSession Desk{% endblock %}
 {% block content %}
-<section class="confirmation panel"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">YOUR MOMENT IS RESERVED</p><h1>You’re booked, {{ booking.name }}.</h1><p class="lede">{{ event.title }}</p><dl class="event-facts"><div><dt>Date</dt><dd>{{ event.date|friendly_date }}</dd></div><div><dt>Time</dt><dd>{{ slot.starts_at|local_time }}–{{ slot.ends_at|local_time }} · Montréal</dd></div><div><dt>Location</dt><dd>{{ event.location }}</dd></div><div><dt>Session price</dt><dd>{{ booking.price_cents|money }} CAD · not charged</dd></div></dl><p class="quiet">No email was sent. Keep these details; this receipt is available only in this browser session. Contact the photographer if you need to cancel.</p><div class="actions"><a class="button" href="{{ url_for('home') }}#sessions">Explore sessions</a><a href="{{ url_for('public_event', event_id=event.id) }}">Back to session page</a></div></section>
+{% set status = booking.get('status', 'confirmed') %}
+{% set mobile = booking.get('location_mode', 'fixed') == 'client' %}
+<section class="confirmation panel">
+  <span class="success-mark" aria-hidden="true">{{ '✓' if status == 'confirmed' else '…' }}</span>
+  <p class="eyebrow">{{ status|booking_status }}</p>
+  <h1>{{ 'You’re booked, ' if status == 'confirmed' else 'Your slot is reserved, ' }}{{ booking.name }}.</h1>
+  <p class="lede">{{ event.title }}</p>
+  {% if status == 'pending_review' %}
+  <div class="notice info">The photographer is reviewing your location, travel distance and available travel time. Your slot is held. Refresh this page to check the result; no automatic email is sent.</div>
+  {% elif status == 'awaiting_client' %}
+  <div class="notice info">The photographer updated your travel estimate. Review the total below, then accept the quote or decline to release your slot. Your session is not confirmed until you accept.</div>
+  {% endif %}
+  <dl class="event-facts">
+    <div><dt>Date</dt><dd>{{ event.date|friendly_date }}</dd></div>
+    <div><dt>Time</dt><dd>{{ slot.starts_at|local_time }}–{{ slot.ends_at|local_time }} · Montréal</dd></div>
+    <div><dt>Location</dt><dd class="preserve-lines">{{ booking.get('session_location', event.location) }}{% if mobile %}<br>{{ booking.municipality }}{% endif %}</dd></div>
+    <div><dt>Session</dt><dd>{{ booking.get('base_price_cents', booking.price_cents)|money }} CAD</dd></div>
+    {% if mobile %}
+    <div><dt>Travel</dt><dd>{{ booking.travel_fee_cents|money }} CAD{% if booking.in_free_area %} · included in Greater Montréal{% else %}<small>{{ booking.distance_tenths|km }} km one way{% if booking.travel_basis == 'round_trip' %} × 2{% endif %} × {{ booking.travel_rate_cents|money }}/km</small><small>From {{ booking.travel_origin }}</small>{% endif %}</dd></div>
+    {% endif %}
+    <div><dt>{{ 'Total' if status == 'confirmed' else 'Quoted total' }}</dt><dd><strong>{{ booking.price_cents|money }} CAD</strong> · not charged</dd></div>
+    {% if status == 'awaiting_client' %}<div><dt>Original estimate</dt><dd>{{ booking.original_price_cents|money }} CAD</dd></div>{% endif %}
+  </dl>
+  {% if booking.get('comments') %}<div class="client-notes"><strong>Your additional information</strong><p class="preserve-lines">{{ booking.comments }}</p></div>{% endif %}
+  {% if booking.get('review_note') %}<div class="client-notes"><strong>From your photographer</strong><p class="preserve-lines">{{ booking.review_note }}</p></div>{% endif %}
+  {% if status == 'awaiting_client' %}
+  <form method="post" action="{{ url_for('respond_to_quote', booking_id=booking.id) }}" class="actions quote-response">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="quote_revision" value="{{ booking.quote_revision }}">
+    <button class="button" type="submit" name="decision" value="accept">Accept {{ booking.price_cents|money }} CAD</button>
+    <button class="button danger-outline" type="submit" name="decision" value="decline">Decline &amp; release slot</button>
+  </form>
+  {% endif %}
+  <p class="quiet">Keep this page open. Booking details are accessible only in this browser session. <a href="mailto:{{ owner.email }}">Contact {{ owner.name }}</a> to discuss your request or cancel.</p>
+  <div class="actions">
+    {% if status != 'confirmed' %}<a class="button" href="{{ url_for('confirmation', booking_id=booking.id) }}">Refresh booking status</a>{% endif %}
+    <a href="{{ url_for('home') }}#sessions">Explore sessions</a><a href="{{ url_for('public_event', event_id=event.id) }}">Back to session page</a>
+  </div>
+</section>
 {% endblock %}

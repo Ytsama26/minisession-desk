@@ -19,3 +19,14 @@ The following prompt descriptions are summaries of the task and review steps, no
 ## Student review to complete honestly
 
 Before submitting or presenting, run the app on your own computer, follow the demo flow, inspect the named functions, and record what you actually reviewed, changed or tested. Do not sign off on work you have not done. Update this record with actual prompt/output/correction examples if further AI assistance is used. Follow the course's AI disclosure and integrity rules.
+
+
+## Follow-up: client locations and comments
+
+The user asked to remove all demonstration wording from the site, add private comments to bookings, and support client-selected locations with free travel in Greater Montréal and per-kilometre fees outside it.
+
+The assistant added fixed/client location modes, optional comments, a CMM municipality list, configurable rates and one-way/round-trip pricing. No mapping provider was configured: the application clearly labels road distance as entered by the client and verified by the photographer. A revised total requires client approval. Stored quotes retain their initial rate and base price, and stale approval submissions are rejected.
+
+The assistant removed demonstration/course wording from page copy, renamed the sample action to a portrait template, updated privacy information and added compatibility for old records. Exact old generated description text is cleaned without removing accounts or bookings. Tests were expanded to 60 passing server cases, 19 HTML page states and DOM checks for the new fields/calculations. A real local HTTP flow confirmed a revised travel quote from request through client acceptance. No new visual browser verification is claimed.
+
+One-way distance from the published starting point was used as the stated default while optional preference questions remained unanswered. The photographer can select round-trip pricing. The example $0.75/km is configurable and is not represented as an official rate.

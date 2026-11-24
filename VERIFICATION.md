@@ -4,17 +4,19 @@ Checked by the assistant on November 24, 2026, with Python 3.12. This records co
 
 | Check | Observed result |
 | --- | --- |
-| Automated Flask tests | **27 passed** in 3.25 seconds after the CSRF correction. |
+| Automated Flask tests | **60 passed** in 7.67 seconds after the location/comments update. |
 | Concurrent booking test | Six separate clients attempted the same slot: one success, five conflicts, one stored booking. |
 | Authentication and authorization | Registration/login/logout, password hashing, duplicate emails, CSRF, cross-owner access and private receipts passed. |
 | Validation and persistence | Invalid event/booking input, booking-price integrity, cancellation, persisted data after app recreation, DST rejection and corrupt-file handling passed. |
-| Live HTTP server | Started single-process Waitress on localhost; registered an account, created a sample event, booked as a guest, read the receipt and confirmed the private owner record. Temporary test data was removed. |
-| Local rendered HTML validator | **14 rendered pages, zero HTML errors.** Templates were rendered through Flask; validation ran locally without uploading any pages. |
+| Live HTTP server | Started single-process Waitress; created a mobile event, submitted a $165 request with comments, changed distance as owner, accepted the $180 revised quote as client, and verified the owner record. Public pages contained neither address nor comments. Temporary test data was removed. |
+| Local rendered HTML validator | **19 rendered pages, zero HTML errors.** Templates were rendered through Flask; validation ran locally without uploading any pages. |
 | HTML warning mode | Three advisories remain concerning native date/time input support. Semantic warnings about an aria-label and empty-slot articles were corrected. |
 | JavaScript syntax | Node syntax check passed. |
-| JavaScript DOM checks | JSDOM checks passed for live slot count, time filtering, empty-filter message, selection summary, clearing a hidden selection and rejecting a cancelled confirmation. |
+| JavaScript DOM checks | JSDOM checks passed for fixed/mobile field switching, required fields, city normalization, free-area pricing, one-way/round-trip estimates, cent rounding, invalid distance, review totals, live slot count, time filtering and selection summary. |
+| Quote integrity and privacy | All 82 municipalities tested as free; malformed distances and policies rejected; forged totals/status ignored; foreign-owner reviews blocked; stale quote approvals rejected; declined quotes reopened slots. |
+| Upgrade compatibility | Old events and bookings remain readable; original generated demonstration wording is removed without resetting accounts/bookings. |
 
-The 14 validated pages/states were empty home, populated home, login, registration, privacy, 404, empty dashboard, populated dashboard, create event, edit event, public booking, receipt, owner management and duplicate-booking error.
+The 19 validated pages/states were empty home, populated home, login, registration, privacy, 404, empty dashboard, populated dashboard, create event, edit event, public booking, receipt, owner management, duplicate-booking error, mobile booking, pending travel receipt, owner travel review, mobile management and revised quote awaiting client approval.
 
 ## Important limits
 
@@ -51,5 +53,7 @@ The first command reports errors only. The second reports advisories too and exi
 5. Edit details, cancel a fictional booking and delete an empty demo event.
 6. Resize the browser to a narrow screen and test navigation/form focus with Tab.
 7. Stop and restart the app; sign in again and verify saved records remain.
+8. Create a client-location event; try Terrebonne (free) and Québec at 120 km with a $0.75/km rate. Check $75 versus $165 totals for a $75 one-way-policy session.
+9. Correct the distance as the photographer to 140 km; refresh the client's booking page and accept the $180 quote. Check that comments and the venue remain private.
 
 Add the date, device/browser and actual results after you complete this rehearsal. Do not describe this checklist as completed until it is.

@@ -1,9 +1,51 @@
 {% extends 'base.html' %}
 {% block title %}Manage {{ event.title }} · MiniSession Desk{% endblock %}
 {% block content %}
-<a class="back-link" href="{{ url_for('dashboard') }}">← Dashboard</a><div class="page-heading"><div><div class="row-start"><span class="eyebrow">YOUR SESSION DAY</span><span class="tag {{ 'draft' if event.status == 'draft' else '' }}">{{ event.status|title }}</span></div><h1>{{ event.title }}</h1><p class="quiet">{{ event.date|friendly_date }} · {{ event.location }}</p></div><a class="button outline" href="{{ url_for('edit_event', event_id=event.id) }}">Edit details</a></div>
-<div class="manage-overview"><div class="panel"><span class="eyebrow">THE DETAILS</span><p class="large-detail">{{ event.start_time }}–{{ event.end_time }} <span>Montréal time</span></p><p>{{ event.duration }} minutes + {{ event.gap }} minute gap · {{ event.price_cents|money }} CAD per session</p></div><div class="panel share-panel"><span class="eyebrow">YOUR PUBLIC BOOKING PAGE</span>{% if event.status == 'published' %}<a class="share-url" href="{{ url_for('public_event', event_id=event.id) }}">{{ url_for('public_event', event_id=event.id, _external=True) }}</a><a class="button small" href="{{ url_for('public_event', event_id=event.id) }}">View public page ↗</a>{% else %}<p>This event is private. Publish it from Edit details to accept bookings.</p>{% endif %}</div></div>
-<div class="section-heading"><h2>Slots &amp; bookings</h2><span class="quiet">{{ bookings|length }} booked / {{ slots|length }} total</span></div>
-<div class="slot-list">{% for slot in slots %}<div class="slot-row"><div class="slot-time"><strong>{{ slot.starts_at|local_time }}</strong><span>to {{ slot.ends_at|local_time }}</span></div>{% if slot.id in bookings %}{% set booking = bookings[slot.id] %}<div class="client-detail"><span class="tag">Confirmed</span><h3>{{ booking.name }}</h3><p>{{ booking.email }} · Booked at {{ booking.price_cents|money }} CAD</p></div><form method="post" action="{{ url_for('cancel_booking', booking_id=booking.id) }}" data-confirm="Cancel this booking and reopen the slot?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="text-button danger">Cancel booking</button></form>{% else %}<div class="client-detail"><span class="tag {{ 'draft' if slot.past else '' }}">{{ 'Past slot' if slot.past else 'Available' }}</span><p>{{ 'This time is no longer bookable.' if slot.past else 'Ready for your next client.' }}</p></div>{% endif %}</div>{% endfor %}</div>
-<section class="danger-zone"><div><h2>Delete this event</h2><p class="quiet">Cancel all bookings first. Deleting removes the event and its slots.</p></div><form method="post" action="{{ url_for('delete_event', event_id=event.id) }}" data-confirm="Delete this event and all its empty slots? This cannot be undone."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button danger-outline" type="submit">Delete event</button></form></section>
+<a class="back-link" href="{{ url_for('dashboard') }}">← Dashboard</a>
+<div class="page-heading">
+  <div><div class="row-start"><span class="eyebrow">YOUR SESSION DAY</span><span class="tag {{ 'draft' if event.status == 'draft' else '' }}">{{ event.status|title }}</span></div><h1>{{ event.title }}</h1><p class="quiet">{{ event.date|friendly_date }} · {{ event.location }}</p></div>
+  <a class="button outline" href="{{ url_for('edit_event', event_id=event.id) }}">Edit details</a>
+</div>
+<div class="manage-overview">
+  <div class="panel"><span class="eyebrow">THE DETAILS</span><p class="large-detail">{{ event.start_time }}–{{ event.end_time }} <span>Montréal time</span></p><p>{{ event.duration }} minutes + {{ event.gap }} minute gap · {{ event.price_cents|money }} CAD base price</p>
+    {% if event.get('location_mode') == 'client' %}<p>Client's location · travel included in Greater Montréal; outside: {{ event.travel_rate_cents|money }}/km, {{ 'round trip' if event.travel_basis == 'round_trip' else 'one way' }}.</p>{% endif %}
+  </div>
+  <div class="panel share-panel"><span class="eyebrow">YOUR PUBLIC BOOKING PAGE</span>
+    {% if event.status == 'published' %}
+    <a class="share-url" href="{{ url_for('public_event', event_id=event.id) }}">{{ url_for('public_event', event_id=event.id, _external=True) }}</a><a class="button small" href="{{ url_for('public_event', event_id=event.id) }}">View public page ↗</a>
+    {% else %}<p>This event is private. Publish it from Edit details to accept bookings.</p>{% endif %}
+  </div>
+</div>
+<div class="section-heading"><h2>Slots &amp; reservations</h2><span class="quiet">{{ bookings|length }} reserved / {{ slots|length }} total</span></div>
+<div class="slot-list">
+  {% for slot in slots %}
+  <div class="slot-row">
+    <div class="slot-time"><strong>{{ slot.starts_at|local_time }}</strong><span>to {{ slot.ends_at|local_time }}</span></div>
+    {% if slot.id in bookings %}
+    {% set booking = bookings[slot.id] %}
+    {% set mobile = booking.get('location_mode', 'fixed') == 'client' %}
+    <div class="client-detail">
+      <span class="tag {{ 'draft' if booking.get('status', 'confirmed') != 'confirmed' else '' }}">{{ booking.get('status', 'confirmed')|booking_status }}</span>
+      <h3>{{ booking.name }}</h3><p>{{ booking.email }}</p>
+      <p><strong>{{ booking.price_cents|money }} CAD{{ ' estimate' if booking.get('status', 'confirmed') != 'confirmed' else '' }}</strong>{% if mobile %} · session {{ booking.base_price_cents|money }} + travel {{ booking.travel_fee_cents|money }}{% endif %}</p>
+      {% if mobile %}<p class="preserve-lines">{{ booking.session_location }}</p><p>{{ booking.municipality }}{% if not booking.in_free_area %} · {{ booking.distance_tenths|km }} km one way{% else %} · travel included{% endif %}</p>{% endif %}
+      {% if booking.get('comments') %}<div class="client-notes"><strong>Additional information</strong><p class="preserve-lines">{{ booking.comments }}</p></div>{% endif %}
+      {% if booking.get('review_note') %}<p class="preserve-lines">Your note: {{ booking.review_note }}</p>{% endif %}
+    </div>
+    <div class="booking-actions">
+      {% if mobile and booking.get('status') != 'confirmed' %}<a class="button outline small" href="{{ url_for('review_booking', booking_id=booking.id) }}">Review location</a>{% endif %}
+      <form method="post" action="{{ url_for('cancel_booking', booking_id=booking.id) }}" data-confirm="Cancel this reservation and reopen the slot?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="text-button danger">Cancel booking</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="client-detail"><span class="tag {{ 'draft' if slot.past else '' }}">{{ 'Past slot' if slot.past else 'Available' }}</span><p>{{ 'This time is no longer bookable.' if slot.past else 'Ready for your next client.' }}</p></div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+<section class="danger-zone">
+  <div><h2>Delete this event</h2><p class="quiet">Cancel all reservations first. Deleting removes the event and its slots.</p></div>
+  <form method="post" action="{{ url_for('delete_event', event_id=event.id) }}" data-confirm="Delete this event and all its empty slots? This cannot be undone."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button danger-outline" type="submit">Delete event</button></form>
+</section>
 {% endblock %}

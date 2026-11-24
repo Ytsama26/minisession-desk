@@ -1,3 +1,20 @@
 {% extends 'base.html' %}
-{% block title %}Privacy &amp; demo information · MiniSession Desk{% endblock %}
-{% block content %}<section class="prose panel"><p class="eyebrow">A SMALL, TRANSPARENT DEMO</p><h1>Your details stay with your session.</h1><h2>What this application stores</h2><p>Photographer accounts contain a name, email and password hash. Bookings contain a client name, email, event, slot and the session price at booking time. JSON files are stored on the server running this application.</p><h2>Who can see what</h2><p>Published events and slot availability are public. A photographer can view only their own events and client bookings. The client confirmation is restricted to the browser session that made the booking. A necessary session cookie supports sign-in, form protection and confirmation access.</p><h2>Course demonstration</h2><p>This application is built for SOEN 287, team Groundbreaker. Use fictional names and contact details. It does not process payments, send email, or connect to calendars. Prices are informational.</p><h2>Deletion</h2><p>A photographer can cancel a booking, which deletes its client record. Empty events can then be deleted. Account deletion and automated retention are not implemented; for this local demonstration the operator controls the data file and any backups.</p><h2>Time zones</h2><p>All event times use America/Toronto. Slot timestamps are stored in UTC and displayed in Montréal time. Ambiguous or nonexistent times during daylight-saving changes are rejected.</p></section>{% endblock %}
+{% block title %}Privacy information · MiniSession Desk{% endblock %}
+{% block content %}
+<section class="prose panel">
+  <p class="eyebrow">YOUR INFORMATION</p><h1>Your details stay with your session.</h1>
+  <h2>What we store</h2>
+  <p>Photographer accounts include a name, email address and password hash. Reservations include a client name and email, session time, pricing and any additional information supplied. For a session at the client's location, the reservation also includes the venue address, municipality, entered road distance, travel rate, quote and its approval status.</p>
+  <h2>Who can see your details</h2>
+  <p>Published sessions and availability are public. Client contact details, addresses and comments are not published. They appear in the relevant photographer's private dashboard and in the client's booking page. The operator of the service also has access to stored records for administration.</p>
+  <h2>Cookies and booking access</h2>
+  <p>A necessary session cookie supports sign-in, form protection and access to your booking page. That page is available only in the browser session that created the reservation. Keep it open to follow a location review or respond to a revised quote.</p>
+  <h2>Travel estimates and payments</h2>
+  <p>Travel is included within the 82 CMM municipalities of Greater Montréal. Outside this area, the photographer's published rate applies to the entered road distance from their starting point. The photographer checks the venue and distance. A revised total requires the client's approval. Addresses are not sent to mapping services, and road distances are not measured automatically.</p>
+  <p>This site does not collect payments or send automatic emails. Payment arrangements and any cancellation discussions are handled directly with your photographer.</p>
+  <h2>Corrections and deletion</h2>
+  <p>Contact your photographer to correct reservation details or request cancellation. Cancelling removes the booking record and its comments and location details. Account deletion and automatic retention periods are not available in the interface; contact the service operator for account or backup-related requests.</p>
+  <h2>Session times</h2>
+  <p>All session times are displayed in Montréal's local time, using America/Toronto, regardless of your device's time zone.</p>
+</section>
+{% endblock %}

@@ -2,7 +2,7 @@
 
 SOEN 287 · Team Groundbreaker · Solo project · Milestone build, November 24, 2026.
 
-A small scheduling app for independent photographers. A photographer publishes a day of mini sessions; visitors reserve one available time without creating an account. The owner manages events and bookings in a private dashboard.
+A scheduling app for independent photographers. A photographer offers sessions at a fixed venue or travels to a client's chosen location. Visitors reserve a time, provide private comments and see travel pricing without creating an account. The owner manages events, reservations and travel reviews in a private dashboard.
 
 This is executable Flask code with real JSON persistence, not Swagger documentation or a clickable mock-up. It was generated with AI assistance for this milestone. Read `AI_LOG.md` and understand the code before presenting it.
 
@@ -45,15 +45,44 @@ Open **http://127.0.0.1:5000**. Stop with Ctrl+C. Do not run a second server on 
 ## First demonstration
 
 1. Create a photographer account with a fictional email and a password of at least 10 characters. There is no built-in account or password.
-2. Click **Add sample event** in the dashboard. This creates a real event three days ahead, with six bookable slots and no client data. You can also create an event manually.
+2. Click **Use portrait template** in the dashboard. This creates an event three days ahead, with six bookable slots and no client data. You can also create an event manually.
 3. Copy its public booking-page URL into an incognito/private window.
-4. Choose a time and book with `Alex Example` and `alex@example.test`.
+4. Choose a time and book with `Alex Example` and `alex@example.test`. Add a comment such as “Please bring a portable backdrop.”
 5. Return to the owner window, refresh Manage, and see the booking.
 6. Edit the event, cancel the booking, and verify that its time becomes available again.
 
 The decorative schedule on the home-page hero is clearly marked Preview. The event cards beneath it, dashboard records and booking forms use the actual server data.
 
 Read **`DEMO_GUIDE.md` next** for a 9-minute-30-second presentation, a setup checklist, likely questions and code pointers.
+
+## Client locations, comments and travel fees
+
+When creating or editing an event, choose **At a fixed venue** or **At the client's chosen location**. Mobile services require a public starting point, a per-kilometre rate and a one-way/round-trip choice. The form suggests CAD $0.75/km; this is an editable example, not a regulated or recommended industry rate. Session lengths can be 5–720 minutes, with 0–240 minutes between appointments.
+
+The free area is defined as the [CMM's 82 municipalities](https://cmm.qc.ca/a-propos/territoires-et-municipalites/), checked November 24, 2026. This is an explicit product definition of Greater Montréal, not a distance radius or the larger census metropolitan area. Montréal, Laval, Longueuil, Terrebonne and Mascouche are included. A destination outside the list requires a road distance from the published starting point. For a Montréal borough, clients should enter Montréal.
+
+The visitor enters the venue/address, municipality and (outside the free area) one-way road distance. The UI updates the estimate immediately; Python independently recalculates it. **Road distance is entered manually, not obtained from a map API.** No address is transmitted to a mapping service. The photographer must verify the address, municipality, driving distance and travel feasibility.
+
+| Example: $75 session, $0.75/km | Travel fee | Total |
+| --- | --- | --- |
+| Greater Montréal municipality | $0 | $75 |
+| Outside the area, 120 km one way, one-way policy | $90 | $165 |
+| Outside the area, 120 km one way, round-trip policy | $180 | $255 |
+
+For an outside destination, the **full distance from the starting point** is billed; the distance within the free area is not subtracted. Distance has at most one decimal place, monetary amounts use integer cents, and fractional cents round half up. The rate, base price and location are copied into each reservation so later edits do not change old terms.
+
+Fixed-venue bookings confirm immediately. Client-location bookings reserve the slot with status `pending_review`. The owner opens **Review location** and checks/corrects the municipality and road distance. If the total remains the same, the booking confirms. If it changes, status becomes `awaiting_client`: the client must refresh their private booking page and accept or decline. Declining cancels the reservation and releases the slot. Quote revision numbers reject stale approvals. Nothing sends an email or charges money.
+
+Comments are optional, limited to 1,000 characters, escaped when displayed, and visible only on the client's session-bound booking page and the owning photographer's private pages. They are never included on the public event page. Pending requests hold their slots until resolved or cancelled; there is no automatic expiry or automatic travel-time scheduling.
+
+## Upgrade from the first package
+
+1. Stop the old server with Ctrl+C and keep a backup of its folder.
+2. Extract this updated ZIP into a separate folder.
+3. Copy your old `minisession-desk/instance` folder into the new `minisession-desk` folder **before starting it**. This preserves `data.json`, including accounts and bookings. Do not share this file publicly.
+4. Run the new launcher and sign in with your existing account. A new virtual environment may be installed on first launch.
+
+Existing events without a location mode behave as fixed-venue sessions, and existing bookings without new fields remain readable. The app removes the exact old generated demonstration sentence from the original portrait-template description; it does not rewrite custom descriptions. Do not run the old and new servers against the same data file simultaneously. The ZIP itself contains no runtime data.
 
 ## What works
 
@@ -76,6 +105,7 @@ The milestone minimum is working front end and an authentication skeleton. This 
 | --- | --- |
 | `app.py` | Flask factory, routes, sessions, CSRF, owner checks and booking transaction |
 | `validation.py` | Input validation and local-time-to-UTC slot generation |
+| `travel.py` | Free-area municipality list, integer distance pricing and saved booking terms |
 | `storage.py` | Locked JSON read/modify/write with atomic file replacement |
 | `run.py` | Local demo runner with debug disabled and a temporary session key |
 | `serve.py` | Optional single-process Waitress runner with environment configuration |
@@ -89,7 +119,7 @@ The milestone minimum is working front end and an authentication skeleton. This 
 
 The first run creates `instance/data.json`. Nothing in `instance/` is included in Git or this distribution. The file is outside the public static directory. Passwords are hashed; client names/emails are stored in plaintext in the local JSON file and visible to the relevant photographer. Use fictional data for the milestone.
 
-Events own slots; bookings refer to an event and slot. Each booking stores its price at the time of booking, in integer cents. Form-supplied prices and owner IDs are ignored. The owner can update title, description, location, displayed price and publication status. Schedule times remain fixed after creation so existing reservations cannot silently move.
+Events own slots; bookings refer to an event and slot. Each new booking stores its location, base price and travel policy. Form-supplied prices, fee totals, owner IDs and booking status are ignored. The owner can update event details and location/travel settings for future reservations. A revised travel quote requires the client's approval when its total differs from the initially submitted estimate. Schedule times remain fixed after creation so existing reservations cannot silently move.
 
 Dates are entered in America/Toronto, the time zone used for Montréal. Slot timestamps are stored in UTC and displayed in Montréal time. Ambiguous or nonexistent daylight-saving transition times are rejected. An event must be in the future, at most 366 days ahead, on one calendar day, and contain at most 48 slots.
 
@@ -137,8 +167,10 @@ The ZIP contains a local Git repository with actual commits made during this bui
 | Browser says connection refused | Keep the server console open and confirm it prints `Running on http://127.0.0.1:5000`. |
 | Form expired | Reload the page; a server restart with the temporary key invalidates old sessions/forms. |
 | Account still exists after restart | Expected: data persists. Sign in with the same account. |
-| No morning slots in sample | Expected: sample sessions are from 14:00–17:00. Select All day or Afternoon. |
-| Sample does not appear publicly | Ensure the event is Published and its date is still in the future. |
+| No morning slots in portrait template | Expected: these sessions are from 14:00–17:00. Select All day or Afternoon. |
+| Event does not appear publicly | Ensure the event is Published and its date is still in the future. |
+| Booking says Location review | The photographer must open its Review location page and verify the request. |
+| Quote says Awaiting client approval | Refresh the client's original booking page and accept or decline the revised total. |
 | Storage unavailable | Stop the app and inspect/restore the local JSON from your own backup; do not delete live data as a repair shortcut. |
 
 For a clean fictional rehearsal only: stop the server, move `instance/data.json` to a backup filename, and restart. A new empty file is created. Do not do this with real client data.

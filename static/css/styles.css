@@ -1392,3 +1392,109 @@ textarea:focus-visible {
     transition: none !important;
   }
 }
+
+/* Private client details and travel pricing. */
+.preserve-lines {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.client-notes {
+  background: #f1f4eb;
+  border-radius: 5px;
+  padding: 0.9rem 1rem;
+  margin: 1rem 0;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.client-notes p:last-child {
+  margin: 0.4rem 0 0;
+}
+.price-breakdown {
+  margin: 0;
+  padding: 1rem;
+  background: #eef2e6;
+  border-radius: 5px;
+}
+.price-breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  font-size: 0.85rem;
+}
+.price-breakdown dd {
+  margin: 0;
+  text-align: right;
+}
+.price-breakdown .price-total {
+  border-top: 1px solid var(--line);
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  font-weight: 700;
+}
+.service-area {
+  margin-top: 1.5rem;
+  font-size: 0.85rem;
+}
+.service-area summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+.municipality-list {
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  font-size: 0.75rem;
+}
+.travel-quote > .notice {
+  margin: 0;
+}
+.travel-settings {
+  border-left: 3px solid #9aad87;
+  padding-left: 1.2rem;
+}
+.booking-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+.review-panel {
+  max-width: 780px;
+  margin: 2rem auto;
+}
+.review-panel h1 {
+  font-size: 2.8rem;
+}
+.check-label {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  font-size: 0.85rem;
+}
+.check-label input {
+  margin-top: 0.4rem;
+  flex-shrink: 0;
+}
+.quote-response {
+  margin: 1.5rem 0;
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .booking-actions {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .travel-settings {
+    padding-left: 0.8rem;
+  }
+  .price-breakdown > div {
+    font-size: 0.75rem;
+  }
+}

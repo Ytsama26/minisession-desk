@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Review location · MiniSession Desk{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('manage_event', event_id=event.id) }}">← Manage event</a>
+<section class="panel review-panel">
+  <p class="eyebrow">LOCATION &amp; TRAVEL REVIEW</p><h1>Confirm the details.</h1>
+  <p>{{ event.title }} · {{ booking.name }}</p>
+  <dl class="event-facts">
+    <div><dt>Venue</dt><dd class="preserve-lines">{{ booking.session_location }}</dd></div>
+    <div><dt>Client email</dt><dd>{{ booking.email }}</dd></div>
+    <div><dt>Requested</dt><dd>{{ booking.requested_municipality }}{% if booking.requested_distance_tenths %} · {{ booking.requested_distance_tenths|km }} km one way{% endif %}</dd></div>
+    <div><dt>Initial total</dt><dd>{{ booking.original_price_cents|money }} CAD</dd></div>
+    <div><dt>From</dt><dd>{{ booking.travel_origin }}</dd></div>
+  </dl>
+  {% if booking.comments %}<div class="client-notes"><strong>Client's additional information</strong><p class="preserve-lines">{{ booking.comments }}</p></div>{% endif %}
+  {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="quote_revision" value="{{ booking.quote_revision }}">
+    {% set policy = booking %}{% include '_travel_inputs.html' %}
+    <div class="field"><label for="review-note">Note to your client <span class="quiet">Optional</span></label><textarea id="review-note" name="review_note" maxlength="500" rows="3" placeholder="Explain a distance correction or provide meeting instructions.">{{ values.get('review_note', '') }}</textarea></div>
+    <label class="check-label"><input type="checkbox" name="verified" value="yes" required {% if values.get('verified') == 'yes' %}checked{% endif %}><span>I checked the venue address, municipality, road distance and available travel time between appointments.</span></label>
+    <p class="quiet">If the total stays the same, the reservation is confirmed. A different total is sent to the client's booking page for approval. The original base price and per-kilometre rate are preserved.</p>
+    <button class="button" type="submit">Save review ↗</button>
+  </form>
+</section>
+{% endblock %}

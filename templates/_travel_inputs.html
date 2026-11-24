@@ -1,0 +1,20 @@
+<div class="stack travel-quote" data-travel-quote data-base-cents="{{ policy.base_price_cents }}" data-rate-cents="{{ policy.travel_rate_cents }}" data-basis="{{ policy.travel_basis }}">
+  <div class="field">
+    <label for="municipality">Municipality</label>
+    <input id="municipality" name="municipality" list="cmm-cities" autocomplete="address-level2" maxlength="80" required value="{{ values.get('municipality', '') }}" placeholder="e.g. Montréal, Terrebonne or Québec">
+    <small>Choose a listed municipality or enter another city. For a Montréal borough, enter Montréal.</small>
+    <datalist id="cmm-cities">{% for city in cmm_municipalities %}<option value="{{ city }}"></option>{% endfor %}</datalist>
+  </div>
+  <p id="service-area-message" class="notice info" aria-live="polite">Travel is included within the 82 Greater Montréal municipalities. Outside this area, a distance-based fee applies.</p>
+  <div class="field" id="distance-field">
+    <label for="distance-km">One-way road distance (km)</label>
+    <input id="distance-km" name="distance_km" type="number" min="0.1" max="1500" step="0.1" value="{{ values.get('distance_km', '') }}" placeholder="e.g. 120">
+    <small>Required outside Greater Montréal. Enter the driving distance from {{ policy.travel_origin }} to the venue. The photographer verifies it; this is not an automatic map measurement.</small>
+  </div>
+  <dl class="price-breakdown" aria-live="polite">
+    <div><dt>Session</dt><dd>{{ policy.base_price_cents|money }} CAD</dd></div>
+    <div><dt>Travel <span class="quiet">({{ 'round trip' if policy.travel_basis == 'round_trip' else 'one way' }})</span></dt><dd id="travel-fee-preview">Calculated on submission</dd></div>
+    <div class="price-total"><dt>Estimated total</dt><dd id="booking-total">Enter your location</dd></div>
+  </dl>
+  <p class="fine-print">{{ policy.travel_rate_cents|money }}/km outside Greater Montréal, measured from the starting point{% if policy.travel_basis == 'round_trip' %} and doubled for the return trip{% endif %}. No payment is collected here.</p>
+</div>

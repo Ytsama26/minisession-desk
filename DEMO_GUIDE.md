@@ -10,32 +10,32 @@ Maximum 10 minutes presenting; leave the remaining time for questions. Aim to fi
 - Keep the server terminal open. Plug in your laptop and close unrelated windows.
 - Use a normal browser window for the photographer and an incognito/private window for the public visitor. Separate ordinary tabs share the same login session.
 - Register a fictional photographer account. Use a memorable demo-only password of at least 10 characters; never show a personal password.
-- Prepare one published event with six slots and one empty event named `Delete me — demo`. Leave at least two slots unbooked. The **Add a sample event** button is a reliable fallback.
+- Prepare one published event with six slots and one empty event named `Extra portrait day`. Leave at least two slots unbooked. The **Use portrait template** button creates a fixed-venue event. Also prepare a client-location event with a $75 base price, a public starting point, a $0.75/km rate and one-way pricing.
 - Open the owner dashboard, the public event page and your editor. Open `app.py`, `storage.py`, `validation.py`, and `static/js/app.js` in the editor before starting.
 - Practice finding functions with the editor's search. No need to memorize line numbers.
 - For the duplicate-booking example, open the same public event in TWO guest tabs before booking. Select the same available time in both. Keep the second page stale until after the first booking succeeds.
 - A second fictional photographer account is optional for Q&A. Its empty dashboard and denied access to the first owner's Manage URL demonstrate isolation.
 - Do not install packages, create a virtual environment or explain setup commands during the 10-minute presentation.
 
-The ZIP begins with no accounts, events or bookings. The sample-event action creates real data; it does not bypass the normal persistence or authorization rules.
+The ZIP begins with no accounts, events or bookings. The portrait-template action creates real data; it does not bypass the normal persistence or authorization rules.
 
 ## Presentation: 9 minutes 30 seconds
 
 | Time | Screen and action | What to explain in your own words |
 | --- | --- | --- |
-| 0:00–0:35 | Public home page | “MiniSession Desk helps an independent photographer publish a day of short sessions. Visitors choose a time without an account; the photographer manages bookings privately.” |
-| 0:35–1:05 | Sign in → owner dashboard | “Photographers register and sign in. The dashboard contains only events owned by the current account.” Use your prepared account. |
-| 1:05–2:10 | Create session day | Set a future date, 14:00–17:00, 20 minutes, 10-minute gaps. Change duration to 30 and back to 20 to show the live JavaScript count. Fill title/location and submit. Show six persisted slots. |
-| 2:10–3:25 | Public link in private window | Select Morning to show the empty-filter message, then Afternoon. Choose a time and submit `Alex Example`, `alex@example.test`. Show the actual receipt. Explain that payment and email are outside scope. |
-| 3:25–4:05 | Owner Manage page, refresh | Point to the saved client, booked time and price. Briefly edit the event title or location. Existing booking prices remain unchanged. |
-| 4:05–4:45 | Prepared stale guest tab | Submit the previously selected time. Show “That time was just booked.” Explain the server rechecks availability when writing, even if the page was old. If the page was not prepared, simply show that the booked slot is disabled and describe the tested race case. |
-| 4:45–5:15 | Owner Manage / dashboard | Cancel the fictional booking, confirm the prompt, then show its slot reopening. Delete the separate empty `Delete me — demo` event. Do not delete the main demo event. |
-| 5:15–6:25 | `app.py` | Show `create_app`, `register`, `login`, `login_required` and `owned_event`. Explain hashes, signed session identifiers and ownership checks. Focus on the lines named below. |
-| 6:25–7:35 | `app.py` → `storage.py` | In `public_event`, show slot validation and `with store.transaction()`. Explain check + append under one lock, reload before checking, and atomic replacement. State the one-process limit. |
-| 7:35–8:35 | `validation.py` → `static/js/app.js` | Explain server-side validation and UTC storage. Then show `updatePreview` and `filterTimes`, where input/change events update DOM text and visibility. |
-| 8:35–9:30 | Back to app | Briefly summarize verified workflow, testing evidence and remaining deployment/report work. State your AI assistance accurately. Invite questions. |
+| 0:00–0:35 | Public home page | “MiniSession Desk helps photographers offer sessions at their venue or at a client's chosen location. Clients reserve times and share their needs privately.” |
+| 0:35–1:05 | Sign in → owner dashboard | “Each photographer sees only their own events and reservations.” Use your prepared account. |
+| 1:05–2:05 | Create/edit a client-location event | Show fixed venue versus client location, public starting point, $75 base price, $0.75/km and one-way pricing. On the new-event form, change duration to demonstrate the live slot count; use future hours. |
+| 2:05–3:15 | Public link in private window | Choose a slot, enter fictional contact details and a comment. Enter Terrebonne: travel is free. Change to Québec and enter 120 km: $90 travel, $165 total. Explain that road distance is entered and reviewed, not automatically measured. Submit the request. |
+| 3:15–4:15 | Owner review → client booking page | Show private address/comments. Review the location and change distance to 140 km. Save. Refresh the client page: the $180 quote needs approval. Accept, then show Confirmed. |
+| 4:15–5:00 | Owner dashboard and existing fixed-venue event | Briefly edit a title; show the fixed-venue booking option. Cancel the fictional travel reservation to reopen its slot, and delete the separate empty event if time permits. |
+| 5:00–6:00 | `app.py` | Show registration/password hashing, login/session identity, `login_required` and `owned_event`. |
+| 6:00–7:00 | `app.py` → `storage.py` | Show `public_event` and `with store.transaction()`. Explain availability check + append under one lock and atomic replacement; one-process limit. |
+| 7:00–8:00 | `travel.py` → `app.py` | Show `travel_quote`, saved booking terms, `review_booking` and `respond_to_quote`. Server ignores submitted totals; a changed quote requires the client's current revision. |
+| 8:00–9:00 | `static/js/app.js` | Show `updateLocationMode`, `updateTravelEstimate` and the slot filter. Explain input/change listeners, DOM updates and independent server validation. |
+| 9:00–9:30 | Back to app | Mention 60 passing server tests, 19 HTML-checked page states, and remaining map integration/deployment work. Disclose AI assistance accurately, then invite questions. |
 
-If you fall behind, skip the separate delete example and extended timezone explanation; preserve the working booking flow and the code walkthrough. Do not go beyond 10 minutes.
+If you fall behind, skip the separate delete example and fixed-venue booking; preserve the working booking flow and the code walkthrough. Do not go beyond 10 minutes.
 
 ## Code walkthrough: explain these five ideas
 
@@ -55,7 +55,13 @@ Flask receives an HTTP request. `@app.get(...)` or `@app.route(...)` chooses a P
 
 Inside `public_event`, the transaction rereads the event, checks that the slot belongs to it, checks that it is in the future, then checks for an existing booking. Only then does it append a booking. A second thread must wait for the first transaction and therefore sees its saved booking. `_save` writes a temporary file and uses `os.replace` to avoid partially written JSON. **The thread lock works only within one process.** It is not a database transaction or distributed lock.
 
-### 5. JavaScript improves interaction; Python enforces rules
+### 5. Travel pricing and quote approval
+
+In `travel.py`, the CMM municipality list determines whether travel is included. Outside that area, the entered one-way road distance is multiplied by the saved per-kilometre rate and optionally doubled. Integer tenths of kilometres and cents avoid floating-point money calculations. Rates and the base price are copied into each booking, so later event edits do not change existing quotes.
+
+Client-location requests hold a slot with status `pending_review`. The photographer verifies address, distance and travel feasibility. An unchanged total confirms the booking; a changed total becomes `awaiting_client`. The client can accept or decline from their original browser session. A revision number prevents an outdated page from approving a newer quote. Declining releases the slot.
+
+### 6. JavaScript improves interaction; Python enforces rules
 
 `updatePreview` estimates how many sessions fit; it listens to form `input` events and updates `textContent`. `filterTimes` listens for a select `change`, hides morning/afternoon options, clears hidden selections and updates available-count text. `updateSelection` changes the booking summary. The app still uses server-rendered forms and validates every submitted value even when JavaScript is disabled or a request is forged.
 
@@ -63,7 +69,7 @@ Inside `public_event`, the transaction rereads the event, checks that the slot b
 
 | Question | Accurate answer |
 | --- | --- |
-| What is implemented today? | Public browsing and booking, photographer authentication, private event CRUD, slot generation, owner cancellation, JSON persistence and DOM features. |
+| What is implemented today? | Public booking, private client comments, fixed/client locations, travel estimates and approval, photographer authentication, private event CRUD, slot generation, owner cancellation, JSON persistence and DOM features. |
 | What stack did you choose? | Flask/Python, Jinja HTML templates, plain CSS/JavaScript, JSON file storage and signed cookie sessions. No SQL or front-end framework. |
 | Where is CRUD? | Create in `new_event`, read in `dashboard`/`manage_event`, update in `edit_event`, delete in `delete_event`. All use owner checks. |
 | Are passwords encrypted? | They are salted one-way scrypt hashes through Werkzeug, not reversible encryption. `check_password_hash` verifies a candidate. |
@@ -76,6 +82,12 @@ Inside `public_event`, the transaction rereads the event, checks that the slot b
 | Why integer cents? | Prices persist without floating-point rounding; each booking retains its original price. The UI formats cents as CAD. |
 | What happens on restart? | JSON records remain. With `run.py`'s temporary key, sessions expire, so users sign in again. Production requires a persistent secret set outside source. |
 | Why UTC? | UTC timestamps are unambiguous in storage. Inputs/display use Montréal's time zone. Ambiguous/nonexistent clock-change times are rejected. |
+| How is distance found? | The client enters road distance from the published starting point, and the photographer verifies it. There is no automatic geocoding or routing API. |
+| What defines Greater Montréal? | The product uses the CMM's 82 municipalities. It is not a circular radius or the larger census area. The list and official source are in `travel.py` and README. |
+| Are kilometres charged only after the boundary? | No. For a destination outside the free area, the default bills the full one-way distance from the starting point. A photographer can choose round-trip pricing. |
+| Can the photographer silently increase the price? | A changed total requires client approval. The saved base price and per-kilometre rate are retained; the review corrects municipality/distance. |
+| Are comments and addresses public? | No. Only the owning photographer and the client's receipt session can access them through the application. The operator can access stored records. |
+| What about travel time between clients? | The photographer sets gaps and checks feasibility before confirming. Automatic travel-time planning and pending-request expiry are not implemented. |
 | Why cannot the schedule be edited? | To avoid moving already reserved slots. Details and publication status can change; create a new event for different hours. |
 | What is missing? | Deployment, the final report and student-owned GitHub remote still need completion. No rate limiting, password reset, email verification or backups yet. Payments/emails/calendar integration were excluded from scope. |
 | Can this scale to multiple servers? | Not safely with the current in-process lock and shared JSON. Keep one process; a future design needs storage and coordination appropriate to multiple workers. |
@@ -98,6 +110,6 @@ Independent photographers → publish mini-session days → clients reserve a ti
 
 **Slide 2 — Implementation and next steps**
 
-Working: authentication, ownership checks, event CRUD, slot booking/cancellation, DOM filtering, persistent JSON. Verified: server tests and rendered HTML checks. Remaining: browser rehearsal, GitHub remote, deployment/hardening and final report. Single-process storage is a deliberate limitation.
+Working: authentication, ownership checks, event CRUD, private comments, mobile travel quotes/approval, booking/cancellation, DOM filtering and JSON persistence. Verified: server tests and rendered HTML checks. Remaining: browser rehearsal, GitHub remote, deployment/hardening and final report. Single-process storage is a deliberate limitation.
 
 Change “remaining browser rehearsal” to “rehearsed locally” only after you have actually done it.

@@ -1,7 +1,7 @@
 """Server-side validation. Browser checks improve usability but are not trusted."""
 import re
 from datetime import date, datetime, timedelta, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 EVENT_ZONE = ZoneInfo("America/Toronto")
@@ -28,24 +28,45 @@ def email_field(form):
     return value
 
 
+def optional_text(form, key, label, maximum):
+    value = form.get(key, "").strip()
+    if len(value) > maximum:
+        raise ValidationError(f"{label} must be {maximum} characters or fewer.")
+    return value
+
+
+def money_cents(value, label, maximum=999999):
+    if not re.fullmatch(r"[0-9]{1,4}(?:\.[0-9]{1,2})?", value.strip()):
+        raise ValidationError(f"{label} must be a non-negative amount with at most two decimals.")
+    cents = int(Decimal(value.strip()) * 100)
+    if cents > maximum:
+        raise ValidationError(f"{label} cannot exceed ${maximum / 100:,.2f}.")
+    return cents
+
+
 def event_details(form):
     title = text_field(form, "title", "Title", 80)
-    location = text_field(form, "location", "Location", 120)
-    description = form.get("description", "").strip()
-    if len(description) > 800:
-        raise ValidationError("Description must be 800 characters or fewer.")
-    price_text = form.get("price", "").strip()
-    if not re.fullmatch(r"\d{1,4}(?:\.\d{1,2})?", price_text):
-        raise ValidationError("Price must be between $0 and $9,999.99, with at most two decimals.")
-    try:
-        cents = int(Decimal(price_text) * 100)
-    except (InvalidOperation, ValueError):
-        raise ValidationError("Enter a valid price.")
+    description = optional_text(form, "description", "Description", 800)
+    cents = money_cents(form.get("price", ""), "Session price")
     status = form.get("status", "draft")
     if status not in ("draft", "published"):
         raise ValidationError("Choose Draft or Published.")
+    location_mode = form.get("location_mode", "fixed")
+    if location_mode not in ("fixed", "client"):
+        raise ValidationError("Choose a fixed venue or the client's location.")
+    location, origin, rate, basis = "At your chosen location", "", 0, "one_way"
+    if location_mode == "fixed":
+        location = text_field(form, "location", "Location", 120)
+    else:
+        origin = text_field(form, "travel_origin", "Travel starting point", 160)
+        rate = money_cents(form.get("travel_rate", ""), "Travel rate per kilometre", 2000)
+        basis = form.get("travel_basis", "one_way")
+        if basis not in ("one_way", "round_trip"):
+            raise ValidationError("Choose one-way or round-trip travel pricing.")
     return {"title": title, "location": location, "description": description,
-            "price_cents": cents, "status": status, "timezone": "America/Toronto"}
+            "price_cents": cents, "status": status, "timezone": "America/Toronto",
+            "location_mode": location_mode, "travel_origin": origin,
+            "travel_rate_cents": rate, "travel_basis": basis}
 
 
 def whole_number(form, key, label, minimum, maximum):
@@ -79,8 +100,8 @@ def event_schedule(form):
             raise ValueError("Only local times are accepted")
     except ValueError:
         raise ValidationError("Enter a valid date, start time and end time.")
-    duration = whole_number(form, "duration", "Session length", 5, 180)
-    gap = whole_number(form, "gap", "Gap", 0, 60)
+    duration = whole_number(form, "duration", "Session length", 5, 720)
+    gap = whole_number(form, "gap", "Gap", 0, 240)
     if end <= start:
         raise ValidationError("End time must be later than start time on the same day.")
     if to_utc(start) <= datetime.now(timezone.utc):
