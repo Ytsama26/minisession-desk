@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Create an account' if mode == 'register' else 'Sign in' }} · MiniSession Desk{% endblock %}
+{% block content %}
+<div class="auth-layout"><section class="auth-intro"><p class="eyebrow">YOUR CREATIVE BUSINESS, SIMPLIFIED</p><h1>{{ 'A little less admin.' if mode == 'register' else 'Back to your next great session.' }}</h1><p class="lede">{{ 'Create a photographer account to plan session days, manage bookings, and share your availability.' if mode == 'register' else 'Your session days and client bookings are waiting in your private dashboard.' }}</p><div class="auth-art" aria-hidden="true"><span>Focus on<br><em>the moment.</em></span></div></section>
+<section class="panel auth-panel"><p class="eyebrow">PHOTOGRAPHER ACCESS</p><h2>{{ 'Create your account' if mode == 'register' else 'Welcome back' }}</h2>
+{% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+<form method="post" class="stack">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% if mode == 'register' %}<div class="field"><label for="name">Your name</label><input id="name" name="name" maxlength="80" autocomplete="name" required value="{{ request.form.get('name', '') }}"></div>{% endif %}
+<div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required value="{{ request.form.get('email', '') }}"></div>
+<div class="field"><label for="password">Password</label><input id="password" name="password" type="password" {% if mode == 'register' %}minlength="10" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %} maxlength="128" required>{% if mode == 'register' %}<small>At least 10 characters. Use a unique demo password.</small>{% endif %}</div>
+{% if mode == 'register' %}<div class="field"><label for="confirm-password">Confirm password</label><input id="confirm-password" name="confirm_password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required></div>{% endif %}
+<button class="button full" type="submit">{{ 'Create account' if mode == 'register' else 'Sign in' }} <span aria-hidden="true">↗</span></button>
+</form><p class="quiet">{% if mode == 'register' %}Already registered? <a href="{{ url_for('login') }}">Sign in</a>{% else %}New here? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}</p><p class="fine-print">Course demonstration: use fictional contact details. Passwords are stored as hashes.</p></section></div>
+{% endblock %}

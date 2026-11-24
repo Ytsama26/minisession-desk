@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Booking confirmed · MiniSession Desk{% endblock %}
+{% block content %}
+<section class="confirmation panel"><span class="success-mark" aria-hidden="true">✓</span><p class="eyebrow">YOUR MOMENT IS RESERVED</p><h1>You’re booked, {{ booking.name }}.</h1><p class="lede">{{ event.title }}</p><dl class="event-facts"><div><dt>Date</dt><dd>{{ event.date|friendly_date }}</dd></div><div><dt>Time</dt><dd>{{ slot.starts_at|local_time }}–{{ slot.ends_at|local_time }} · Montréal</dd></div><div><dt>Location</dt><dd>{{ event.location }}</dd></div><div><dt>Session price</dt><dd>{{ booking.price_cents|money }} CAD · not charged</dd></div></dl><p class="quiet">No email was sent. Keep these details; this receipt is available only in this browser session. Contact the photographer if you need to cancel.</p><div class="actions"><a class="button" href="{{ url_for('home') }}#sessions">Explore sessions</a><a href="{{ url_for('public_event', event_id=event.id) }}">Back to session page</a></div></section>
+{% endblock %}

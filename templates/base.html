@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Publish a portrait-session day and book each time slot once.">
+  <title>{% block title %}MiniSession Desk{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark" aria-hidden="true">m<span>.</span></span><span>MiniSession<span class="brand-light"> Desk</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('home') }}#sessions">Explore sessions</a>
+      {% if g.user %}
+        <a href="{{ url_for('dashboard') }}" class="nav-dashboard">My dashboard</a>
+        <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button" type="submit">Sign out</button></form>
+      {% else %}
+        <a href="{{ url_for('login') }}">Sign in</a>
+        <a class="button small" href="{{ url_for('register') }}">For photographers <span aria-hidden="true">↗</span></a>
+      {% endif %}
+    </nav>
+  </header>
+  <main id="main" class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="notice {{ category }}" role="status">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer"><div><strong>MiniSession Desk</strong><span>Less scheduling. More creating.</span></div><div><span>SOEN 287 · Groundbreaker · Q QC</span><a href="{{ url_for('privacy') }}">Privacy &amp; demo information</a></div></footer>
+</body>
+</html>
