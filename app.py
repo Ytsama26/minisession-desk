@@ -72,7 +72,8 @@ def create_app(test_config=None):
         if request.method == "POST":
             expected = session.get("csrf_token", "")
             received = request.form.get("csrf_token", "")
-            if not expected or not hmac.compare_digest(expected, received):
+            # Compare bytes so a malformed non-ASCII token is rejected, not a 500.
+            if not expected or not hmac.compare_digest(expected.encode("utf-8"), received.encode("utf-8")):
                 abort(400, description="This form expired. Reload the page and try again.")
 
     @app.after_request

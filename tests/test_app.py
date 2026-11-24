@@ -86,6 +86,12 @@ def test_csrf_required_for_writes(app):
     assert app.extensions["store"].read()["events"] == []
 
 
+def test_non_ascii_csrf_token_is_rejected_without_crashing(app):
+    owner = account(app)
+    assert owner.post("/events/sample", data={"csrf_token": "é-invalid"}).status_code == 400
+    assert app.extensions["store"].read()["events"] == []
+
+
 def test_event_crud(app):
     owner = account(app)
     item = event(app, owner)
