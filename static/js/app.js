@@ -18,8 +18,19 @@
         return hours * 60 + mins;
       }
       const availableMinutes = minutes(endText) - minutes(startText);
-      const count = Math.max(0, Math.floor((availableMinutes + gap) / (duration + gap)));
-      preview.textContent = count > 48 ? "Too many slots — maximum 48." : count + " session" + (count === 1 ? "" : "s") + " · " + duration + " min each";
+      const count = Math.max(
+        0,
+        Math.floor((availableMinutes + gap) / (duration + gap)),
+      );
+      preview.textContent =
+        count > 48
+          ? "Too many slots — maximum 48."
+          : count +
+            " session" +
+            (count === 1 ? "" : "s") +
+            " · " +
+            duration +
+            " min each";
     }
     eventForm.addEventListener("input", updatePreview);
     updatePreview();
@@ -33,23 +44,34 @@
     const selected = document.getElementById("selected-time");
     function updateSelection() {
       const choice = document.querySelector('input[name="slot_id"]:checked');
-      selected.textContent = choice ? "Selected: " + choice.dataset.time + " · Montréal" : "Choose an available time above.";
+      selected.textContent = choice
+        ? "Selected: " + choice.dataset.time + " · Montréal"
+        : "Choose an available time above.";
     }
     function filterTimes() {
       let available = 0;
       options.forEach((option) => {
         const hour = Number(option.dataset.hour);
-        const visible = timeFilter.value === "all" || (timeFilter.value === "morning" ? hour < 12 : hour >= 12);
+        const visible =
+          timeFilter.value === "all" ||
+          (timeFilter.value === "morning" ? hour < 12 : hour >= 12);
         option.hidden = !visible;
         const radio = option.querySelector("input");
         if (!visible) radio.checked = false;
         if (visible && !radio.disabled) available += 1;
       });
-      message.textContent = available ? available + " available time" + (available === 1 ? "" : "s") + " shown." : "No available times in this period. Try another period or event.";
+      message.textContent = available
+        ? available +
+          " available time" +
+          (available === 1 ? "" : "s") +
+          " shown."
+        : "No available times in this period. Try another period or event.";
       updateSelection();
     }
     timeFilter.addEventListener("change", filterTimes);
-    document.getElementById("booking-form").addEventListener("change", updateSelection);
+    document
+      .getElementById("booking-form")
+      .addEventListener("change", updateSelection);
     filterTimes();
   }
 
