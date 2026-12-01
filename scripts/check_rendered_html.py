@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from html5validator import Validator
 from test_app import account, event, book, create_app
-from test_travel import mobile_event, mobile_booking, stored, review
+from test_travel import mobile_event, mobile_booking, stored, review, configure_mapping, REVISED
 
 
 def main():
@@ -18,6 +18,7 @@ def main():
         output = Path(directory)
         app = create_app({"TESTING": True, "SECRET_KEY": "html-check-only",
                           "DATA_PATH": str(output / "data.json")})
+        configure_mapping(app)
         guest = app.test_client()
         pages = {name: guest.get(path) for name, path in [
             ("home-empty", "/"), ("login", "/login"), ("register", "/register"),
@@ -40,7 +41,7 @@ def main():
         booking = stored(app)
         pages["travel-review"] = owner.get(f"/bookings/{booking['id']}/review")
         pages["mobile-manage"] = owner.get(f"/events/{mobile['id']}/manage")
-        review(app, owner, booking, distance_km="140")
+        review(app, owner, booking, client_address=REVISED)
         pages["revised-quote"] = client.get(f"/confirmation/{booking['id']}")
         files = []
         for name, response in pages.items():

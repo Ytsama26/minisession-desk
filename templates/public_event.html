@@ -50,9 +50,10 @@
       <div class="field"><label for="client-name">Your name</label><input id="client-name" name="name" autocomplete="name" maxlength="80" required value="{{ request.form.get('name', '') }}"></div>
       <div class="field"><label for="client-email">Email address</label><input id="client-email" name="email" type="email" autocomplete="email" maxlength="254" required value="{{ request.form.get('email', '') }}"><small>Shared with your photographer. No automatic email is sent.</small></div>
       {% if mobile %}
-      <div class="field"><label for="client-address">Session address or venue</label><textarea id="client-address" name="client_address" autocomplete="street-address" rows="2" maxlength="240" required placeholder="Street address, venue and postal code">{{ request.form.get('client_address', '') }}</textarea><small>Only you and your photographer can see your booking details.</small></div>
+      <div class="field"><label for="client-address">Session address or venue</label><textarea id="client-address" name="client_address" autocomplete="street-address" rows="2" maxlength="240" required placeholder="Street number, street, municipality, province and postal code">{{ request.form.get('client_address', '') }}</textarea><small>Include the complete address. Address and routing services are used to calculate travel; see Privacy information.</small></div>
       {% set values = request.form %}
       {% set policy = dict(base_price_cents=event.price_cents, travel_rate_cents=event.travel_rate_cents, travel_basis=event.travel_basis, travel_origin=event.travel_origin) %}
+      {% set quote_url = url_for('public_travel_quote', event_id=event.id) %}
       {% include '_travel_inputs.html' %}
       {% endif %}
       <div class="field"><label for="comments">Comments or additional information <span class="quiet">Optional</span></label><textarea id="comments" name="comments" rows="4" maxlength="1000" placeholder="Occasion, number of people, accessibility needs, preferences or anything else your photographer should know.">{{ request.form.get('comments', '') }}</textarea><small>Up to 1,000 characters. Shared privately with your photographer.</small></div>

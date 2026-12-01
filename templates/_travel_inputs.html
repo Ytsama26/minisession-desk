@@ -1,20 +1,20 @@
-<div class="stack travel-quote" data-travel-quote data-base-cents="{{ policy.base_price_cents }}" data-rate-cents="{{ policy.travel_rate_cents }}" data-basis="{{ policy.travel_basis }}">
-  <div class="field">
-    <label for="municipality">Municipality</label>
-    <input id="municipality" name="municipality" list="cmm-cities" autocomplete="address-level2" maxlength="80" required value="{{ values.get('municipality', '') }}" placeholder="e.g. Montréal, Terrebonne or Québec">
-    <small>Choose a listed municipality or enter another city. For a Montréal borough, enter Montréal.</small>
-    <datalist id="cmm-cities">{% for city in cmm_municipalities %}<option value="{{ city }}"></option>{% endfor %}</datalist>
-  </div>
-  <p id="service-area-message" class="notice info" aria-live="polite">Travel is included within the 82 Greater Montréal municipalities. Outside this area, a distance-based fee applies.</p>
-  <div class="field" id="distance-field">
-    <label for="distance-km">One-way road distance (km)</label>
-    <input id="distance-km" name="distance_km" type="number" min="0.1" max="1500" step="0.1" value="{{ values.get('distance_km', '') }}" placeholder="e.g. 120">
-    <small>Required outside Greater Montréal. Enter the driving distance from {{ policy.travel_origin }} to the venue. The photographer verifies it; this is not an automatic map measurement.</small>
-  </div>
+<div class="stack travel-quote" data-travel-quote data-quote-url="{{ quote_url }}">
+  <input type="hidden" name="quote_token" id="travel-quote-token" value="">
+  <p id="service-area-message" class="notice info" aria-live="polite">Enter the complete session address. Driving distance and travel pricing will be calculated automatically.</p>
+  <button class="button outline small" type="button" id="calculate-travel">Calculate travel</button>
+  <dl class="event-facts" aria-live="polite">
+    <div><dt>Matched address</dt><dd id="matched-address">Waiting for an address</dd></div>
+    <div><dt>Municipality</dt><dd id="resolved-municipality">Detected automatically</dd></div>
+    <div><dt>Starting point</dt><dd id="resolved-origin">{{ policy.travel_origin }}</dd></div>
+    <div><dt>Road distance</dt><dd id="calculated-distance">Calculated automatically</dd></div>
+  </dl>
+  <label class="check-label" id="matched-address-check" hidden><input id="address-confirmed" type="checkbox" name="address_confirmed" value="yes" disabled><span>The matched session address above is correct.</span></label>
   <dl class="price-breakdown" aria-live="polite">
-    <div><dt>Session</dt><dd>{{ policy.base_price_cents|money }} CAD</dd></div>
-    <div><dt>Travel <span class="quiet">({{ 'round trip' if policy.travel_basis == 'round_trip' else 'one way' }})</span></dt><dd id="travel-fee-preview">Calculated on submission</dd></div>
+    <div><dt>Session</dt><dd id="base-price-preview">{{ policy.base_price_cents|money }} CAD</dd></div>
+    <div><dt>Travel <span class="quiet">({{ 'round trip' if policy.travel_basis == 'round_trip' else 'one way' }})</span></dt><dd id="travel-fee-preview">Waiting for address lookup</dd></div>
     <div class="price-total"><dt>Estimated total</dt><dd id="booking-total">Enter your location</dd></div>
   </dl>
-  <p class="fine-print">{{ policy.travel_rate_cents|money }}/km outside Greater Montréal, measured from the starting point{% if policy.travel_basis == 'round_trip' %} and doubled for the return trip{% endif %}. No payment is collected here.</p>
+  <p class="fine-print">Travel is included within Greater Montréal. Outside this area: {{ policy.travel_rate_cents|money }}/km from the starting point{% if policy.travel_basis == 'round_trip' %}, doubled for the return trip{% endif %}. The calculated road distance is rounded to the nearest 0.1 km. No payment is collected here.</p>
+  <p class="fine-print">Address lookup: <a href="https://photon.komoot.io/">Photon</a>. Driving routes: <a href="https://routing.openstreetmap.de/about.html">OSRM / FOSSGIS</a>. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. <a href="https://www.openstreetmap.org/fixthemap">Report a map issue</a>.</p>
+  <noscript><p class="notice error">Enable JavaScript to calculate the route and review the travel price before submitting this request.</p></noscript>
 </div>

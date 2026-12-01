@@ -21,66 +21,118 @@
     updateLocationMode();
   }
 
-  // A transparent estimate from entered road distance, not an automatic map route.
+  // Address changes invalidate the quote; all distance and price values come from the server.
   const travel = document.querySelector("[data-travel-quote]");
   if (travel) {
-    const municipality = document.getElementById("municipality");
-    const distance = document.getElementById("distance-km");
-    const distanceField = document.getElementById("distance-field");
+    const form = travel.closest("form");
+    const address = document.getElementById("client-address");
+    const token = document.getElementById("travel-quote-token");
+    const confirmAddress = document.getElementById("address-confirmed");
+    const confirmLabel = document.getElementById("matched-address-check");
+    const calculate = document.getElementById("calculate-travel");
     const message = document.getElementById("service-area-message");
     const feeOutput = document.getElementById("travel-fee-preview");
     const totalOutput = document.getElementById("booking-total");
-    const base = Number(travel.dataset.baseCents);
-    const rate = Number(travel.dataset.rateCents);
-    const multiplier = travel.dataset.basis === "round_trip" ? 2 : 1;
-    const cityKey = (value) =>
-      value
-        .toLowerCase()
-        .replaceAll("œ", "oe")
-        .normalize("NFD")
-        .replace(/[^a-z0-9]/g, "");
-    const freeCities = new Set(
-      [...document.querySelectorAll("#cmm-cities option")].map((option) =>
-        cityKey(option.value),
-      ),
-    );
+    const submits = [...form.querySelectorAll('[type="submit"]')];
     const money = (cents) => "$" + (cents / 100).toFixed(2) + " CAD";
+    let timer, controller, sequence = 0, lastAddress = "";
 
-    function updateTravelEstimate() {
-      const city = municipality.value.trim();
-      const included = freeCities.has(cityKey(city));
-      distanceField.hidden = included;
-      distance.disabled = included;
-      distance.required = !included;
-      message.textContent = !city
-        ? "Enter your municipality to check travel pricing."
-        : included
-          ? "Greater Montréal service area — travel included, subject to address verification."
-          : "Outside the Greater Montréal service area — enter the one-way road distance below.";
-      let tenths = 0;
-      if (!included) {
-        const value = distance.value.trim();
-        if (!city || !/^[0-9]{1,4}(\.[0-9])?$/.test(value)) {
-          feeOutput.textContent = "Distance required";
-          totalOutput.textContent = "Enter your municipality and distance";
-          return;
-        }
-        const parts = value.split(".");
-        tenths = Number(parts[0]) * 10 + Number(parts[1] || 0);
-        if (tenths < 1 || tenths > 15000) {
-          feeOutput.textContent = "Enter 0.1–1,500 km";
-          totalOutput.textContent = "Check the road distance";
-          return;
-        }
-      }
-      // Integer cents and tenths of kilometres match Python's half-up rounding.
-      const fee = Math.floor((rate * tenths * multiplier + 5) / 10);
-      feeOutput.textContent = money(fee) + (included ? " · included" : "");
-      totalOutput.textContent = money(base + fee);
+    function invalidate() {
+      sequence += 1;
+      clearTimeout(timer);
+      if (controller) controller.abort();
+      token.value = "";
+      confirmAddress.checked = false;
+      confirmAddress.required = false;
+      confirmAddress.disabled = true;
+      confirmLabel.hidden = true;
+      submits.forEach((button) => { button.disabled = true; });
+      calculate.disabled = false;
+      feeOutput.textContent = "Waiting for address lookup";
+      totalOutput.textContent = "Enter your location";
+      document.getElementById("matched-address").textContent = "Waiting for an address";
+      document.getElementById("resolved-municipality").textContent = "Detected automatically";
+      document.getElementById("calculated-distance").textContent = "Calculated automatically";
+      message.textContent = "Enter the complete street address, municipality and postal code.";
     }
-    municipality.addEventListener("input", updateTravelEstimate);
-    distance.addEventListener("input", updateTravelEstimate);
-    updateTravelEstimate();
+
+    async function updateTravelEstimate(force = false) {
+      const current = address.value.trim();
+      if (current.length < 8 || (!force && current === lastAddress && token.value)) return;
+      if (controller) controller.abort();
+      controller = new AbortController();
+      const requestNumber = ++sequence;
+      calculate.disabled = true;
+      submits.forEach((button) => { button.disabled = true; });
+      token.value = "";
+      confirmAddress.checked = false;
+      confirmAddress.disabled = true;
+      confirmLabel.hidden = true;
+      message.textContent = "Finding the address and calculating the driving route…";
+      feeOutput.textContent = "Calculating…";
+      totalOutput.textContent = "Calculating…";
+      const values = new URLSearchParams({
+        csrf_token: form.querySelector('[name="csrf_token"]').value,
+        client_address: current,
+      });
+      try {
+        const response = await fetch(travel.dataset.quoteUrl, {
+          method: "POST", body: values, credentials: "same-origin", signal: controller.signal,
+          headers: { "Accept": "application/json" },
+        });
+        if (!response.headers.get("content-type")?.includes("application/json")) {
+          throw new Error("Your session may have expired. Reload the page and calculate travel again.");
+        }
+        const result = await response.json();
+        if (requestNumber !== sequence || address.value.trim() !== current) return;
+        if (!response.ok) throw new Error(result.error || "Travel calculation is unavailable. Try again.");
+        const quote = result.quote;
+        token.value = result.quote_token;
+        lastAddress = current;
+        document.getElementById("matched-address").textContent = quote.resolved_address;
+        document.getElementById("resolved-municipality").textContent = quote.municipality;
+        document.getElementById("resolved-origin").textContent = quote.resolved_origin;
+        document.getElementById("calculated-distance").textContent = (quote.distance_tenths / 10).toFixed(1) + " km one way · driving route";
+        document.getElementById("base-price-preview").textContent = money(quote.base_price_cents);
+        feeOutput.textContent = money(quote.travel_fee_cents) + (quote.in_free_area ? " · included" : "");
+        totalOutput.textContent = money(quote.price_cents);
+        message.textContent = quote.in_free_area
+          ? "The matched address is within Greater Montréal — travel is included. Check the matched address below."
+          : "The matched address is outside Greater Montréal. The travel fee uses the calculated driving distance. Check the address below.";
+        confirmLabel.hidden = false;
+        confirmAddress.disabled = false;
+        confirmAddress.required = true;
+        submits.forEach((button) => { button.disabled = false; });
+      } catch (error) {
+        if (error.name === "AbortError" || requestNumber !== sequence) return;
+        token.value = "";
+        message.textContent = error.message || "Travel calculation failed. Please try again.";
+        feeOutput.textContent = "Unavailable";
+        totalOutput.textContent = "Check the address and retry";
+      } finally {
+        if (requestNumber === sequence) calculate.disabled = false;
+      }
+    }
+    address.addEventListener("input", () => {
+      invalidate();
+      if (address.value.trim().length >= 8) timer = setTimeout(() => updateTravelEstimate(), 1400);
+    });
+    address.addEventListener("change", () => {
+      clearTimeout(timer);
+      updateTravelEstimate();
+    });
+    calculate.addEventListener("click", () => {
+      clearTimeout(timer);
+      updateTravelEstimate(true);
+    });
+    form.addEventListener("submit", (event) => {
+      if (!token.value || !confirmAddress.checked) {
+        event.preventDefault();
+        message.textContent = "Calculate travel and confirm the matched address before submitting.";
+      }
+    });
+    invalidate();
+    if (address.value.trim().length >= 8) updateTravelEstimate();
   }
 
   // Meaningful DOM feature 1: preview the slot count without submitting the form.

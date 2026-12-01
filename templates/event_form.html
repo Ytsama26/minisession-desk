@@ -50,8 +50,8 @@
       <div class="notice info">Travel is included within Greater Montréal's 82 CMM municipalities. Outside this area, your rate applies to the full road distance from your starting point. Review the address and travel time before confirming each request.</div>
       <div class="field">
         <label for="travel-origin">Public travel starting point</label>
-        <input id="travel-origin" name="travel_origin" maxlength="160" placeholder="e.g. your studio address or a public meeting point" value="{{ values.get('travel_origin', '') }}">
-        <small>Clients use this starting point to estimate road distance. It appears on your public page.</small>
+        <input id="travel-origin" name="travel_origin" maxlength="160" placeholder="Street number, street, municipality and postal code" value="{{ values.get('travel_origin', '') }}">
+        <small>Enter the complete address, including municipality and postal code. Driving distance is calculated from this address; it appears on your public page.</small>
       </div>
       <div class="field-pair">
         <div class="field"><label for="travel-rate">Travel rate (CAD per km)</label>

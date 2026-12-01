@@ -1,12 +1,11 @@
-"""Travel estimates: entered road distance, reviewed by the photographer.
+"""Travel prices from a server-verified route, reviewed by the photographer.
 
 Free area: the CMM's 82 municipalities, checked 2026-11-24.
 https://cmm.qc.ca/a-propos/territoires-et-municipalites/
-No geocoder or routing API is called; addresses are never sent to a map service.
+The routing module supplies the resolved municipality and driving distance.
 """
 import re
 import unicodedata
-from decimal import Decimal
 from validation import ValidationError, text_field, optional_text
 
 CMM_MUNICIPALITIES = (
@@ -38,31 +37,18 @@ def city_key(value):
 FREE_CITIES = {city_key(name): name for name in CMM_MUNICIPALITIES}
 
 
-def distance_tenths(value):
-    """One decimal place; integer tenths keep both browser/server math exact."""
-    if not re.fullmatch(r"[0-9]{1,4}(?:\.[0-9])?", value.strip()):
-        raise ValidationError("Enter the one-way road distance in km, with at most one decimal.")
-    tenths = int(Decimal(value.strip()) * 10)
-    if not 1 <= tenths <= 15000:
-        raise ValidationError("Outside Greater Montréal, distance must be 0.1 to 1,500 km.")
-    return tenths
-
-
-def travel_quote(policy, form):
-    """Recalculate from the saved policy; never trust submitted fees/totals/zone."""
-    municipality = text_field(form, "municipality", "Municipality", 80)
-    canonical = FREE_CITIES.get(city_key(municipality))
-    in_free_area = canonical is not None
-    tenths = 0 if in_free_area else distance_tenths(form.get("distance_km", ""))
+def travel_quote(policy, resolved):
+    """The resolved trip is server data, never request.form or browser amounts."""
+    in_free_area = resolved["in_free_area"]
+    tenths = resolved["distance_tenths"]
     multiplier = 2 if policy["travel_basis"] == "round_trip" else 1
-    billed = tenths * multiplier
+    billed = 0 if in_free_area else tenths * multiplier
     fee = (policy["travel_rate_cents"] * billed + 5) // 10  # nearest cent, half up
-    return {"municipality": canonical or municipality, "in_free_area": in_free_area,
-            "distance_tenths": tenths, "billable_tenths": billed,
+    return {**resolved, "billable_tenths": billed, "base_price_cents": policy["base_price_cents"],
             "travel_fee_cents": fee, "price_cents": policy["base_price_cents"] + fee}
 
 
-def booking_details(event, form):
+def booking_details(event, form, verified_quote=None):
     """Snapshot terms so later event edits cannot change an existing booking."""
     details = {"comments": optional_text(form, "comments", "Additional information", 1000),
                "location_mode": event.get("location_mode", "fixed"),
@@ -70,12 +56,15 @@ def booking_details(event, form):
                "price_cents": event["price_cents"], "travel_fee_cents": 0,
                "status": "confirmed", "quote_revision": 0}
     if details["location_mode"] == "client":
+        if verified_quote is None:
+            raise ValidationError("Calculate travel from your address before requesting the session.")
         details.update(
             session_location=text_field(form, "client_address", "Session address or venue", 240),
             travel_origin=event["travel_origin"], travel_rate_cents=event["travel_rate_cents"],
             travel_basis=event["travel_basis"], status="pending_review",
         )
-        details.update(travel_quote(details, form))
+        details.update(verified_quote)
+        details["requested_location"] = details["session_location"]
         details["requested_municipality"] = details["municipality"]
         details["requested_distance_tenths"] = details["distance_tenths"]
         details["original_price_cents"] = details["price_cents"]

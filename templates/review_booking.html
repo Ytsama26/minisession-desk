@@ -17,10 +17,11 @@
   <form method="post" class="stack">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="quote_revision" value="{{ booking.quote_revision }}">
-    {% set policy = booking %}{% include '_travel_inputs.html' %}
-    <div class="field"><label for="review-note">Note to your client <span class="quiet">Optional</span></label><textarea id="review-note" name="review_note" maxlength="500" rows="3" placeholder="Explain a distance correction or provide meeting instructions.">{{ values.get('review_note', '') }}</textarea></div>
-    <label class="check-label"><input type="checkbox" name="verified" value="yes" required {% if values.get('verified') == 'yes' %}checked{% endif %}><span>I checked the venue address, municipality, road distance and available travel time between appointments.</span></label>
-    <p class="quiet">If the total stays the same, the reservation is confirmed. A different total is sent to the client's booking page for approval. The original base price and per-kilometre rate are preserved.</p>
+    <div class="field"><label for="client-address">Session address</label><textarea id="client-address" name="client_address" rows="2" maxlength="240" required>{{ values.get('client_address', booking.session_location) }}</textarea><small>The route is recalculated automatically. Correct the address if necessary; a changed address requires client approval.</small></div>
+    {% set policy = booking %}{% set quote_url = url_for('review_travel_quote', booking_id=booking.id) %}{% include '_travel_inputs.html' %}
+    <div class="field"><label for="review-note">Note to your client <span class="quiet">Optional</span></label><textarea id="review-note" name="review_note" maxlength="500" rows="3" placeholder="Explain an address correction or provide meeting instructions.">{{ values.get('review_note', '') }}</textarea></div>
+    <label class="check-label"><input type="checkbox" name="verified" value="yes" required {% if values.get('verified') == 'yes' %}checked{% endif %}><span>I checked the matched venue address and available travel time between appointments.</span></label>
+    <p class="quiet">If the total and address stay the same, the reservation is confirmed. A different total or address is sent to the client's booking page for approval. The original base price and per-kilometre rate are preserved.</p>
     <button class="button" type="submit">Save review ↗</button>
   </form>
 </section>
