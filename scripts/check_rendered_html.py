@@ -30,11 +30,16 @@ def main():
         pages["home"] = guest.get("/")
         pages["dashboard"] = owner.get("/dashboard")
         pages["edit-event"] = owner.get(f"/events/{item['id']}/edit")
+        pages["add-slot"] = owner.get(f"/events/{item['id']}/slots/new")
+        first_slot = app.extensions["store"].read()["slots"][0]
+        pages["edit-slot"] = owner.get(f"/slots/{first_slot['id']}/edit")
         pages["public-event"] = guest.get(f"/sessions/{item['id']}")
         pages["confirmation"] = book(app, guest, item["id"])
+        first_booking = app.extensions["store"].read()["bookings"][0]
+        pages["edit-booking"] = owner.get(f"/bookings/{first_booking['id']}/edit")
         pages["manage"] = owner.get(f"/events/{item['id']}/manage")
         pages["duplicate-error"] = book(app, app.test_client(), item["id"])
-        mobile = mobile_event(app, owner)
+        mobile = mobile_event(app, owner, start_time="10:00", end_time="12:00")
         client = app.test_client()
         pages["mobile-public"] = client.get(f"/sessions/{mobile['id']}")
         pages["mobile-pending"] = mobile_booking(app, client, mobile)

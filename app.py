@@ -12,8 +12,10 @@ from uuid import uuid4
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, session, url_for
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.exceptions import SecurityError
 
 from storage import JsonStore, StorageError
+from scheduling import owner_conflict, revised_slot
 from routing import MappingClient, MappingUnavailable
 from travel import CMM_MUNICIPALITIES, booking_details, travel_quote
 from validation import (EVENT_ZONE, ValidationError, email_field, event_details,
@@ -38,6 +40,7 @@ def create_app(test_config=None):
         SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE") == "1",
         MAX_CONTENT_LENGTH=32 * 1024,
         DEBUG=False,
+        TRUSTED_HOSTS=[host.strip() for host in os.environ.get("TRUSTED_HOSTS", "").split(",") if host.strip()] or None,
     )
     if test_config:
         app.config.update(test_config)
@@ -174,8 +177,10 @@ def create_app(test_config=None):
 
     def event_slots(data, event_id):
         booked = {b["slot_id"] for b in data["bookings"]}
+        event = next(e for e in data["events"] if e["id"] == event_id)
         now = utc_now()
-        return [dict(s, booked=s["id"] in booked, past=s["starts_at"] <= now)
+        return [dict(s, booked=s["id"] in booked, past=s["starts_at"] <= now,
+                     blocked=owner_conflict(data, s, event))
                 for s in sorted(data["slots"], key=lambda s: s["starts_at"])
                 if s["event_id"] == event_id]
 
@@ -186,7 +191,7 @@ def create_app(test_config=None):
         for event in sorted(data["events"], key=lambda e: (e["date"], e["start_time"])):
             if event["status"] == "published" and event["date"] >= datetime.now(EVENT_ZONE).date().isoformat():
                 slots = event_slots(data, event["id"])
-                remaining = sum(not s["booked"] and not s["past"] for s in slots)
+                remaining = sum(not s["booked"] and not s["past"] and not s["blocked"] for s in slots)
                 events.append(dict(event, available=remaining, total=len(slots)))
         return render_template("home.html", events=events)
 
@@ -350,6 +355,86 @@ def create_app(test_config=None):
         flash("Booking cancelled. The slot is available again if it has not passed.", "success")
         return redirect(url_for("manage_event", event_id=event_id))
 
+    def owned_slot(data, slot_id):
+        slot = next((s for s in data["slots"] if s["id"] == slot_id), None)
+        if slot is None:
+            abort(404)
+        return slot, owned_event(data, slot["event_id"])
+
+    def require_empty_slot(data, slot):
+        if any(b["slot_id"] == slot["id"] for b in data["bookings"]):
+            abort(409, description="Cancel the reservation before changing or removing this time slot.")
+
+    @app.route("/events/<event_id>/slots/new", methods=["GET", "POST"])
+    @app.route("/slots/<slot_id>/edit", methods=["GET", "POST"])
+    @login_required
+    def edit_slot(event_id=None, slot_id=None):
+        data = store.read()
+        slot = None
+        if slot_id:
+            slot, event = owned_slot(data, slot_id)
+            require_empty_slot(data, slot)
+        else:
+            event = owned_event(data, event_id)
+        error = None
+        if request.method == "POST":
+            try:
+                with store.transaction() as current:
+                    if slot_id:
+                        live_slot, live_event = owned_slot(current, slot_id)
+                        require_empty_slot(current, live_slot)
+                    else:
+                        live_event = owned_event(current, event["id"])
+                    updated = revised_slot(current, live_event, request.form.get("start_time", ""), slot_id)
+                    if slot_id:
+                        live_slot.update(updated)
+                    else:
+                        current["slots"].append(dict(updated, id=new_id()))
+                flash("Time slot saved.", "success")
+                return redirect(url_for("manage_event", event_id=event["id"]))
+            except ValidationError as problem:
+                error = str(problem)
+        start = request.form.get("start_time", local_time(slot["starts_at"]) if slot else event["start_time"])
+        return render_template("slot_form.html", event=event, slot=slot, start=start, error=error), 400 if error else 200
+
+    @app.post("/slots/<slot_id>/delete")
+    @login_required
+    def delete_slot(slot_id):
+        with store.transaction() as data:
+            slot, event = owned_slot(data, slot_id)
+            require_empty_slot(data, slot)
+            data["slots"].remove(slot)
+        flash("Time slot removed.", "success")
+        return redirect(url_for("manage_event", event_id=event["id"]))
+
+    @app.route("/bookings/<booking_id>/edit", methods=["GET", "POST"])
+    @login_required
+    def edit_booking(booking_id):
+        data = store.read()
+        booking = next((b for b in data["bookings"] if b["id"] == booking_id), None)
+        if not booking:
+            abort(404)
+        event = owned_event(data, booking["event_id"])
+        error = None
+        if request.method == "POST":
+            try:
+                details = {"name": text_field(request.form, "name", "Client name", 80),
+                           "email": email_field(request.form),
+                           "comments": optional_text(request.form, "comments", "Additional information", 1000)}
+                with store.transaction() as current:
+                    live = next((b for b in current["bookings"] if b["id"] == booking_id), None)
+                    if not live:
+                        abort(404)
+                    owned_event(current, live["event_id"])
+                    live.update(details)
+                flash("Booking contact details updated.", "success")
+                return redirect(url_for("manage_event", event_id=event["id"]))
+            except ValidationError as problem:
+                error = str(problem)
+        return render_template("booking_form.html", event=event, booking=booking,
+                               values=request.form if request.method == "POST" else booking,
+                               error=error), 400 if error else 200
+
     @app.route("/bookings/<booking_id>/review", methods=["GET", "POST"])
     @login_required
     def review_booking(booking_id):
@@ -433,6 +518,8 @@ def create_app(test_config=None):
                         raise ValidationError("Choose an available future time slot.")
                     if any(b["slot_id"] == slot_id for b in current["bookings"]):
                         raise ValidationError("That time was just booked. Please choose another slot.")
+                    if owner_conflict(current, slot, live_event):
+                        raise ValidationError("The photographer was just booked during this time. Please choose another slot.")
                     quote = (verified_address_quote(live_event, "event:" + event_id)
                              if live_event.get("location_mode") == "client" else None)
                     booking = {"id": new_id(), "event_id": event_id, "slot_id": slot_id,
@@ -496,6 +583,11 @@ def create_app(test_config=None):
     def privacy():
         return render_template("privacy.html")
 
+    @app.get("/health")
+    def health():
+        store.read()  # A valid response means storage is readable too. No records are exposed.
+        return jsonify(status="ok")
+
     @app.errorhandler(StorageError)
     def storage_error(error):
         app.logger.error("Storage operation failed: %s", error)
@@ -503,6 +595,9 @@ def create_app(test_config=None):
                                message="Storage is temporarily unavailable. Your data has not been reset. Ask the local app operator to check the data file."), 503
 
     def http_error(error):
+        if isinstance(error, SecurityError):
+            # A rejected Host has no URL adapter, so do not render navigation links.
+            return "Invalid host header.", 400, {"Content-Type": "text/plain; charset=utf-8"}
         messages = {400: error.description, 409: error.description,
                     404: "This page is unavailable or does not belong to your account.",
                     413: "This form is too large. Shorten your entries and try again.",

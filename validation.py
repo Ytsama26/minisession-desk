@@ -93,6 +93,10 @@ def to_utc(local_time):
 
 def event_schedule(form):
     try:
+        if (not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", form.get("date", ""))
+                or any(not re.fullmatch(r"[0-9]{2}:[0-9]{2}", form.get(key, ""))
+                       for key in ("start_time", "end_time"))):
+            raise ValueError("Use a calendar date and minute-precision local times")
         event_date = date.fromisoformat(form.get("date", ""))
         start = datetime.fromisoformat(f"{event_date}T{form.get('start_time', '')}")
         end = datetime.fromisoformat(f"{event_date}T{form.get('end_time', '')}")

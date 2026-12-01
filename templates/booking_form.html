@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Edit booking · MiniSession Desk{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('manage_event', event_id=event.id) }}">← {{ event.title }}</a>
+<section class="panel form-panel">
+  <p class="eyebrow">PRIVATE RESERVATION</p><h1>Edit booking details</h1>
+  <p class="quiet">Correct the client's contact information or notes. These changes also appear on their booking page.</p>
+  {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="booking-name">Client name</label><input id="booking-name" name="name" maxlength="80" required value="{{ values.get('name', '') }}"></div>
+    <div class="field"><label for="booking-email">Client email</label><input id="booking-email" name="email" type="email" maxlength="254" required value="{{ values.get('email', '') }}"></div>
+    <div class="field"><label for="booking-comments">Comments or additional information</label><textarea id="booking-comments" name="comments" rows="4" maxlength="1000">{{ values.get('comments', '') }}</textarea></div>
+    <button class="button" type="submit">Save booking details</button>
+  </form>
+</section>
+{% endblock %}

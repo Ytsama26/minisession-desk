@@ -109,6 +109,10 @@ textarea:focus-visible {
   gap: 1.5rem;
   border-bottom: 1px solid var(--line);
 }
+.form-panel {
+  max-width: 760px;
+  margin: 1.5rem auto;
+}
 .brand {
   display: flex;
   align-items: center;

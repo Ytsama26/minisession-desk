@@ -78,13 +78,16 @@ class MappingClient:
         requested_number = number.group(1).lower() if number else None
         requested_postcode = re.search(r"\b([A-Za-z][0-9][A-Za-z])\s*([0-9][A-Za-z][0-9])\b", query)
         candidates = []
-        for feature in result.get("features", []):
+        features = result.get("features")
+        if not isinstance(features, list):
+            raise MappingUnavailable("The address service returned an invalid response. Try again shortly.")
+        for feature in features:
             try:
                 props = feature["properties"]
                 coords = feature["geometry"]["coordinates"]
                 if feature["geometry"]["type"] != "Point" or len(coords) != 2:
                     continue
-                if not all(isinstance(n, (int, float)) and math.isfinite(n) for n in coords):
+                if not all(type(n) in (int, float) and math.isfinite(n) for n in coords):
                     continue
                 if not (-180 <= coords[0] <= 180 and -90 <= coords[1] <= 90):
                     continue
@@ -128,16 +131,20 @@ class MappingClient:
         result = self._fetch("osrm", self.osrm_url.rstrip("/") + "/" + coordinates
                              + "?overview=false&steps=false&alternatives=false&radiuses=250;250")
         try:
-            if result.get("code") != "Ok" or not result.get("routes"):
+            if result.get("code") != "Ok" or not isinstance(result.get("routes"), list) or not result["routes"]:
                 raise ValueError()
             metres = result["routes"][0]["distance"]
             if isinstance(metres, bool) or not isinstance(metres, (int, float)) or not math.isfinite(metres) or not 0 <= metres <= 1500000:
                 raise ValueError()
             waypoints = result.get("waypoints", [])
-            if len(waypoints) != 2 or any(not 0 <= w.get("distance", math.inf) <= 250 for w in waypoints):
+            if not isinstance(waypoints, list) or len(waypoints) != 2 or any(
+                not isinstance(w, dict) or type(w.get("distance")) not in (int, float)
+                or not math.isfinite(w["distance"]) or not 0 <= w["distance"] <= 250
+                for w in waypoints
+            ):
                 raise ValueError()
             return metres
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, IndexError, AttributeError):
             raise ValidationError("No reliable driving route was found between these addresses. Check both addresses or contact the photographer.") from None
 
     def resolve_trip(self, origin_address, destination_address):

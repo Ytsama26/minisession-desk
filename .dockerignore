@@ -1,0 +1,13 @@
+.git
+.venv
+venv
+instance
+backups
+node_modules
+__pycache__
+.pytest_cache
+.env
+.env.*
+*.log
+*.bundle
+submission

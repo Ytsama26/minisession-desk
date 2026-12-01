@@ -23,7 +23,7 @@
     </div>
     {% if mobile %}
     <details class="service-area"><summary>See the free Greater Montréal service area</summary>
-      <p class="quiet">The 82 municipalities of the Communauté métropolitaine de Montréal (CMM). For a Montréal borough, enter Montréal as the municipality.</p>
+      <p class="quiet">The 82 municipalities of the Communauté métropolitaine de Montréal (CMM). Your municipality is detected from the matched address.</p>
       <p class="municipality-list">{{ cmm_municipalities|join(' · ') }}</p>
     </details>
     {% endif %}
@@ -39,9 +39,9 @@
         <legend class="sr-only">Choose an available time (required)</legend>
         <div class="time-grid">
         {% for slot in slots %}
-          <label class="time-option {{ 'unavailable' if slot.booked or slot.past else '' }}" data-hour="{{ (slot.starts_at|local_time)[:2] }}">
-            <input type="radio" name="slot_id" value="{{ slot.id }}" data-time="{{ slot.starts_at|local_time }}" required {% if slot.booked or slot.past %}disabled{% elif request.form.get('slot_id') == slot.id %}checked{% endif %}>
-            <span><strong>{{ slot.starts_at|local_time }}</strong><small>{{ 'Reserved' if slot.booked else ('Past' if slot.past else 'Available') }}</small></span>
+          <label class="time-option {{ 'unavailable' if slot.booked or slot.past or slot.blocked else '' }}" data-hour="{{ (slot.starts_at|local_time)[:2] }}">
+            <input type="radio" name="slot_id" value="{{ slot.id }}" data-time="{{ slot.starts_at|local_time }}" required {% if slot.booked or slot.past or slot.blocked %}disabled{% elif request.form.get('slot_id') == slot.id %}checked{% endif %}>
+            <span><strong>{{ slot.starts_at|local_time }}</strong><small>{{ 'Reserved' if slot.booked else ('Past' if slot.past else ('Unavailable' if slot.blocked else 'Available')) }}</small></span>
           </label>
         {% endfor %}
         </div>

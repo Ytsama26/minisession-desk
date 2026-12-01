@@ -5,5 +5,12 @@ __pycache__/
 .pytest_cache/
 .env
 .env.*
+!.env.example
 instance/
 .DS_Store
+node_modules/
+backups/
+build/
+dist/
+*.log
+*.bundle

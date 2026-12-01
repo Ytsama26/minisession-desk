@@ -102,3 +102,23 @@ def test_provider_cache_avoids_repeated_requests(monkeypatch):
     first["features"].append("changed outside cache")
     second = maps._fetch("photon", "https://example.test/address")
     assert second["features"] == [] and len(calls) == 1
+
+
+@pytest.mark.parametrize("features", [None, {}, "invalid"])
+def test_malformed_geocoder_container_has_graceful_error(monkeypatch, features):
+    maps = MappingClient()
+    monkeypatch.setattr(maps, "_fetch", lambda *_: {"features": features})
+    with pytest.raises(MappingUnavailable):
+        maps.geocode("275 Rue Notre-Dame Est, Montréal")
+
+
+@pytest.mark.parametrize("changes", [{"routes": [None]}, {"routes": {}},
+    {"waypoints": [None, None]}, {"waypoints": None},
+    {"waypoints": [{"distance": True}, {"distance": 0}]}])
+def test_malformed_route_containers_have_graceful_error(monkeypatch, changes):
+    maps = MappingClient()
+    payload = {"code": "Ok", "routes": [{"distance": 120000}],
+               "waypoints": [{"distance": 0}, {"distance": 0}], **changes}
+    monkeypatch.setattr(maps, "_fetch", lambda *_: payload)
+    with pytest.raises(ValidationError):
+        maps.driving_metres({"coordinates": [-73, 45]}, {"coordinates": [-72, 46]})

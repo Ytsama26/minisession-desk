@@ -17,6 +17,7 @@
   </div>
 </div>
 <div class="section-heading"><h2>Slots &amp; reservations</h2><span class="quiet">{{ bookings|length }} reserved / {{ slots|length }} total</span></div>
+<p><a class="button outline small" href="{{ url_for('edit_slot', event_id=event.id) }}">Add time slot</a></p>
 <div class="slot-list">
   {% for slot in slots %}
   <div class="slot-row">
@@ -33,13 +34,18 @@
       {% if booking.get('review_note') %}<p class="preserve-lines">Your note: {{ booking.review_note }}</p>{% endif %}
     </div>
     <div class="booking-actions">
+      <a class="button outline small" href="{{ url_for('edit_booking', booking_id=booking.id) }}">Edit booking</a>
       {% if mobile and booking.get('status') != 'confirmed' %}<a class="button outline small" href="{{ url_for('review_booking', booking_id=booking.id) }}">Review location</a>{% endif %}
       <form method="post" action="{{ url_for('cancel_booking', booking_id=booking.id) }}" data-confirm="Cancel this reservation and reopen the slot?">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="text-button danger">Cancel booking</button>
       </form>
     </div>
     {% else %}
-    <div class="client-detail"><span class="tag {{ 'draft' if slot.past else '' }}">{{ 'Past slot' if slot.past else 'Available' }}</span><p>{{ 'This time is no longer bookable.' if slot.past else 'Ready for your next client.' }}</p></div>
+    <div class="client-detail"><span class="tag {{ 'draft' if slot.past or slot.blocked else '' }}">{{ 'Past slot' if slot.past else ('Unavailable' if slot.blocked else 'Available') }}</span><p>{{ 'This time is no longer bookable.' if slot.past else ('Another reservation overlaps this time or its gap.' if slot.blocked else 'Ready for your next client.') }}</p></div>
+    <div class="booking-actions">
+      {% if not slot.past %}<a class="button outline small" href="{{ url_for('edit_slot', slot_id=slot.id) }}">Edit time</a>{% endif %}
+      <form method="post" action="{{ url_for('delete_slot', slot_id=slot.id) }}" data-confirm="Remove this unbooked time slot?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button danger" type="submit">Remove slot</button></form>
+    </div>
     {% endif %}
   </div>
   {% endfor %}

@@ -6,6 +6,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from threading import RLock
 
+from data_integrity import validate_data
+
 
 class StorageError(Exception):
     """Invalid storage is reported, never silently replaced with empty data."""
@@ -24,18 +26,15 @@ class JsonStore:
         try:
             with self.path.open(encoding="utf-8") as source:
                 data = json.load(source)
-            if not isinstance(data, dict) or any(
-                not isinstance(data.get(key), list)
-                for key in ("users", "events", "slots", "bookings")
-            ):
-                raise ValueError("Invalid JSON data structure")
+            validate_data(data)
             return data
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, TypeError, KeyError, OverflowError) as error:
             raise StorageError("The data file could not be read.") from error
 
     def _save(self, data):
         temporary = None
         try:
+            validate_data(data)
             # Same directory means os.replace can atomically replace the old file.
             with tempfile.NamedTemporaryFile(
                 mode="w", encoding="utf-8", dir=self.path.parent,
@@ -46,7 +45,7 @@ class JsonStore:
                 target.flush()
                 os.fsync(target.fileno())
             os.replace(temporary, self.path)
-        except OSError as error:
+        except (OSError, ValueError, TypeError, KeyError, OverflowError) as error:
             raise StorageError("The data file could not be saved.") from error
         finally:
             if temporary and os.path.exists(temporary):

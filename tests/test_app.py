@@ -112,6 +112,7 @@ def test_event_crud(app):
     {"title": " "}, {"price": "NaN"}, {"price": "-1"}, {"price": "1.234"},
     {"duration": "0"}, {"duration": "x"}, {"gap": "-1"}, {"start_time": ""},
     {"end_time": "13:00"}, {"date": "2020-01-01"}, {"status": "forged"},
+    {"start_time": "14:00:30"}, {"start_time": "1400"}, {"date": "20261203"},
     {"duration": "5", "gap": "0", "start_time": "00:00", "end_time": "23:00"},
 ])
 def test_bad_event_input_does_not_write_or_crash(app, changes):
