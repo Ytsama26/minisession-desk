@@ -126,7 +126,7 @@ table(['Final delivery item','Current status'],[
 ('Live application URL',escape(args.live_url)),
 ('Code-freeze tag','The final tag is pending the reviewed freeze and verified remote push.'),
 ('Presentation / submission','Three supporting slides and a nine-minute guide are prepared. Personal rehearsal and Moodle delivery remain pending.')],[112,400])
-p('Requirements reviewed: CourseProject2026.pdf; SOEN287_Project_Scope.pdf; the updated MiniSession Desk proposal and course outline. Proposal-stage submission instructions were distinguished from final requirements. A separately titled Course Project: One Person Company file was not located; confirmation is pending. Four pages satisfy both the 4–6-page guidance and the scope\'s under-five-page limit.','ReportSmall')
+p('Requirements reviewed: CourseProject2026.pdf; SOEN287_Project_Scope.pdf; the updated MiniSession Desk proposal and course outline. Proposal-stage submission instructions were distinguished from final requirements. The user confirmed that Course Project: One Person Company is CourseProject2026.pdf; no additional document is missing. Four pages satisfy both the 4–6-page guidance and the scope\'s under-five-page limit.','ReportSmall')
 p('Technical references: CMM territory list (cmm.qc.ca/a-propos/territoires-et-municipalites/); Photon (github.com/komoot/photon); OSRM HTTP API; Render web-services/disks/free documentation; Flask Waitress documentation. Full links and operating steps appear in the repository.','ReportSmall')
 
 out=ROOT/'submission'/'Final_Report.pdf';out.parent.mkdir(exist_ok=True)

@@ -10,7 +10,7 @@ Audit date: December 1, 2026. Project: MiniSession Desk. This assesses the avail
 - **SOEN287OutlineFall2026(1).pdf**: course context and project weighting/schedule.
 - **Project_Proposal_Stage_Guide.pdf** and **Instructions for submission.docx**: proposal-stage instructions. Their anonymous proposal/pitch formatting does not replace final-report requirements.
 
-A separate document titled **Course Project: One Person Company** was not found. The scope PDF begins with a closely matching one-person-company title, but that is not enough to assume they are identical. Confirmation or the separate file is still needed.
+The user confirmed that **Course Project: One Person Company** is another name for **CourseProject2026.pdf**. It has been reviewed; no additional PDF is missing.
 
 **Report length conflict resolved:** CourseProject2026 asks for about 4–6 pages; the scope says under 5 pages. The prepared report has exactly **4 pages**, with no extra cover page.
 
@@ -64,7 +64,7 @@ The cloned folder contains the same committed source and documentation. Keep any
 
 ## Remaining freeze and delivery steps
 
-1. Confirm whether there is a newer local project or separate One Person Company PDF.
+1. Use the reviewed project copy; if you have a newer unshared local copy, reconcile it before freezing. The One Person Company document identity is confirmed.
 2. Review the implementation and record only your actual review/rehearsal in AI_LOG.md. Confirm README name/section.
 3. Create or supply a public GitHub repository. Set your own Git identity for future changes. Add its actual URL as `origin`, then push `main`. Verify public access while signed out.
 4. Deploy using persistent JSON storage and HTTPS. Complete the restart/persistence, privacy, concurrency and mapping checks in DEPLOYMENT.md.
