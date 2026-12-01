@@ -1,32 +1,23 @@
 # AI assistance and review record
 
-Date: November 24, 2026. This record describes assistant work in this session, not student actions that have not happened.
+Updated December 1, 2026. This records actual assistant work and user-directed corrections. It does not claim the student personally wrote, tested or reviewed code when that has not been established. This is a solo project; a two-student contribution split is not applicable.
 
-## Scope and authorship
+The user said no code existed and requested implementation. The assistant generated the Flask application, HTML/CSS/JavaScript, tests and documentation. Commit authors identify AI assistance, and no earlier student development history has been fabricated.
 
-The user said no code existed and requested implementation for the milestone demo. The assistant used the course outline and MiniSession Desk proposal to generate the Flask application, templates, styles, JavaScript, tests, startup scripts and presentation notes. No earlier development history is claimed. Local commits were created during this work and identify the AI assistant; no GitHub remote was created or pushed.
+The following are five representative examples. Prompt summaries are paraphrases except text explicitly quoted. The full implementation and regression checks are available for inspection.
 
-The following prompt descriptions are summaries of the task and review steps, not invented verbatim user quotations. Only the original request in entry 1 is quoted verbatim.
-
-| Example | Prompt / task context | Output and review decision | Evidence / limitation |
+| Example | Prompt or review context | Output | Correction / decision and reason |
 | --- | --- | --- | --- |
-| 1. Initial implementation | User: “I didn't do any coding, you have to do it.” The user also specified the 10-minute presentation limit. | Generated a working Flask/JSON application following the selected proposal. Kept dependencies small and business logic in named functions to support explanation. | Full application code; course-requirement mapping in README. Student understanding still needs personal review. |
-| 2. Security review and actual bug fix | Assistant reviewed unexpected form inputs after the initial tests passed. | A new test sent a non-ASCII CSRF token. `hmac.compare_digest` on strings raised TypeError. Changed the comparison to UTF-8 bytes; invalid tokens now receive HTTP 400. | The regression test failed before the change, then passed. See `test_non_ascii_csrf_token_is_rejected_without_crashing` and the separate fix commit. |
-| 3. HTML semantics correction | Assistant ran the local Nu HTML validator against rendered pages. | Initial output warned that a generic div had an aria-label and that empty-slot articles lacked headings. Added `role="group"` to the labeled preview and used ordinary divs for slot rows. | Recheck: 14 rendered pages, zero HTML errors. Three native date/time browser-support advisories remain in warning mode. |
-| 4. Concurrency and privacy checks | Assistant checked the proposal's double-booking and per-owner privacy requirements. | Kept the entire availability-check-and-write inside one locked transaction. Added tests for six simultaneous bookings, foreign-owner actions and receipt access. Explicitly documented that the lock cannot coordinate multiple processes. | Server tests pass. No load/scalability claim is made. |
-| 5. Demo preparation | User required a working app and code walkthrough based on the course outline. | Generated setup instructions, a 9:30 walkthrough and question-answer anchors. Did not substitute Swagger or slides for the application. | `DEMO_GUIDE.md`. These are rehearsal aids, not evidence that the student has rehearsed or understands every line. |
+| 1. Executable milestone | User: “I didn't do any coding, you have to do it.” A working application and code walkthrough were required. | Flask routes, sessions, JSON persistence, public booking and owner dashboard. | Kept a small, readable Flask/JSON architecture aligned with the chosen proposal, with named functions for explanation. No Swagger-only substitute. |
+| 2. Malformed CSRF token | Assistant tested unexpected form values. | An initial string comparison raised TypeError on non-ASCII input. | Changed constant-time comparison to UTF-8 bytes. Regression test now expects a handled HTTP 400, not a server crash. This was an assistant-discovered/fixed bug. |
+| 3. Private comments and mobile venues | User asked to remove demo wording, add additional information and support client-chosen venues with free Greater Montréal travel. | Fixed/client venue modes, private notes, pricing snapshots and a location-review workflow. | Kept notes private and escaped; a revised total or address requires client approval. Removed presentation wording from product pages. The first travel version still used client-entered distance. |
+| 4. Automatic distance correction | User explicitly said the client must not enter kilometres and price should update from the address. | Photon geocoding, OSRM road distance, automatic DOM updates and server-signed quotes. | Replaced manual distance/municipality fields. Rejects ambiguous/failed lookups rather than inventing distance; confirms the matched address; binds quotes to session, address and policy; ignores forged totals. Provider failures and stale responses are tested. |
+| 5. Final scope audit | User requested comparison with course PDFs and fixes for missing requirements. | Requirement matrix, report, slides and code audit. | Found same-slot protection did not prevent cross-event overlaps. Added owner-wide overlap/gap checks inside the lock, slot controls, booking editing, record guards and deployment instructions. A new host-header test exposed an error-page URL-generation crash; handled rejected hosts without rendering navigation. No live deployment or student review was invented. |
 
-## Student review to complete honestly
+## Completed assistant verification
 
-Before submitting or presenting, run the app on your own computer, follow the demo flow, inspect the named functions, and record what you actually reviewed, changed or tested. Do not sign off on work you have not done. Update this record with actual prompt/output/correction examples if further AI assistance is used. Follow the course's AI disclosure and integrity rules.
+See VERIFICATION.md for the current dated results. Tests use temporary fictional data. DOM tests exercise rendered templates, while HTML validation checks markup. These do not substitute for a real browser/device rehearsal or a deployed-server check.
 
+## Student review still required
 
-## Follow-up: client locations and comments
-
-The user asked to remove all demonstration wording from the site, add private comments to bookings, and support client-selected locations with free travel in Greater Montréal and per-kilometre fees outside it.
-
-The assistant added fixed/client location modes, optional comments, a CMM municipality list, configurable rates and one-way/round-trip pricing. No mapping provider was configured: the application clearly labels road distance as entered by the client and verified by the photographer. A revised total requires client approval. Stored quotes retain their initial rate and base price, and stale approval submissions are rejected.
-
-The assistant removed demonstration/course wording from page copy, renamed the sample action to a portrait template, updated privacy information and added compatibility for old records. Exact old generated description text is cleaned without removing accounts or bookings. Tests were expanded to 60 passing server cases, 19 HTML page states and DOM checks for the new fields/calculations. A real local HTTP flow confirmed a revised travel quote from request through client acceptance. No new visual browser verification is claimed.
-
-One-way distance from the published starting point was used as the stated default while optional preference questions remained unanswered. The photographer can select round-trip pricing. The example $0.75/km is configurable and is not represented as an official rate.
+Before submission, run the project, inspect each function used in the walkthrough and explain the data/security/concurrency design in your own words. Add only the work you actually review, change or test. Be prepared to disclose that AI generated much of the implementation and to demonstrate your own understanding. The final report uses this same honest attribution.

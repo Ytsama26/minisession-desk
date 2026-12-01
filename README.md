@@ -1,20 +1,28 @@
 # MiniSession Desk
 
-SOEN 287 · Team Groundbreaker · Solo project · Milestone build, November 24, 2026.
+SOEN 287, Fall 2026 · Team Groundbreaker · Solo project
+**Team member: Yedidia Tshitenge Ntambue** · Section Q QC
 
-A scheduling app for independent photographers. A photographer offers sessions at a fixed venue or travels to a client's chosen location. Visitors reserve a time, provide private comments and see travel pricing without creating an account. The owner manages events, reservations and travel reviews in a private dashboard.
+A booking application for independent photographers. Photographers publish session days and manage reservations; clients choose an available time, provide private comments and see the price without creating an account. Sessions use a fixed venue or the client's address with automatic road-distance pricing.
 
-This is executable Flask code with real JSON persistence, not Swagger documentation or a clickable mock-up. It was generated with AI assistance for this milestone. Read `AI_LOG.md` and understand the code before presenting it.
+**Reviewed December 1, 2026.** The local application is implemented and tested. A public GitHub URL, a persistent live deployment and the `final` freeze tag remain pending. See [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md). The assistant generated and tested code; [AI_LOG.md](AI_LOG.md) records actual prompts/corrections without claiming student review that has not occurred.
 
-## Start here
+## Stack and features
 
-Requires Python 3.10+ (tested with Python 3.12). Internet is needed for the first dependency installation. After that, the local demo uses no external services. Extract the entire ZIP before running anything.
+Python 3.10+ (tested on 3.12), Flask, Jinja, Werkzeug scrypt, Waitress, semantic HTML, responsive CSS and vanilla JavaScript. JSON storage; no SQL or frontend framework.
 
-### Windows: easiest option
+- Photographer accounts and an owner-isolated CRUD dashboard.
+- Create, edit, publish/unpublish and delete events; add/edit/remove empty slots; edit booking contact details and cancel bookings.
+- One booking per slot, plus cross-event overlap prevention for the same photographer, including required gaps.
+- Live slot preview, time filters, address lookup, driving-distance prices and private comments.
+- Private browser-session receipts, location review and client approval of changed quotes.
+- Atomic JSON writes, record-integrity checks and private backups.
 
-Double-click `START_WINDOWS.cmd`. It creates a virtual environment, installs the dependencies if needed, and starts the app. Keep the console window open. Open **http://127.0.0.1:5000** in Chrome, Edge or Firefox.
+## Windows setup
 
-If double-clicking does not work, open PowerShell in this project folder and run:
+Extract the entire ZIP. In `minisession-desk`, double-click **START_WINDOWS.cmd**. Keep the console open and visit **http://127.0.0.1:5000**.
+
+Alternatively, open PowerShell in that folder:
 
 ```powershell
 py -3 -m venv .venv
@@ -22,155 +30,87 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe run.py
 ```
 
-If `py` is unavailable but Python is installed, replace `py -3` with `python`. Virtual-environment activation is unnecessary.
+If `py` is missing, use `python` instead of `py -3`. Activation is unnecessary. Internet is needed to install dependencies and for automatic address lookup. Fixed-venue bookings work locally after installation.
 
-### macOS / Linux
+## macOS / Linux setup
 
-Open a terminal in this folder:
+Run `bash START_MAC_LINUX.sh`, or create a virtual environment, install `requirements.txt` and run `python run.py`. Open http://127.0.0.1:5000. Stop with Ctrl+C. Run only one server process against a data file.
 
-```bash
-bash START_MAC_LINUX.sh
-```
+There are no built-in credentials. Register your own photographer account. **Use portrait template** creates six slots three days ahead. Open its public page in an incognito window to act as a client. Use fictional details for rehearsals.
 
-Or run the commands separately:
+## Automatic travel pricing
 
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python run.py
-```
+For a mobile event, enter a complete public starting address in Greater Montréal, a rate and a one-way/round-trip policy. The default $0.75/km is an editable product example, not an official rate.
 
-Open **http://127.0.0.1:5000**. Stop with Ctrl+C. Do not run a second server on the same data file.
+The client enters the complete destination address. Photon resolves the addresses and municipality; OSRM calculates driving distance. The page automatically displays the matched address, distance and price. **Clients never enter distance.** They must confirm the matched address before submitting. Unknown, ambiguous or unavailable routes show errors instead of fabricated distances or zero fees.
 
-## First demonstration
+The free area is the **82 CMM municipalities**, identified from the resolved Québec municipality and the list in `travel.py`. Outside the area, the entire road distance from the starting point is billable; the portion inside the region is not subtracted. Distance rounds to 0.1 km; fees round half up to integer cents.
 
-1. Create a photographer account with a fictional email and a password of at least 10 characters. There is no built-in account or password.
-2. Click **Use portrait template** in the dashboard. This creates an event three days ahead, with six bookable slots and no client data. You can also create an event manually.
-3. Copy its public booking-page URL into an incognito/private window.
-4. Choose a time and book with `Alex Example` and `alex@example.test`. Add a comment such as “Please bring a portable backdrop.”
-5. Return to the owner window, refresh Manage, and see the booking.
-6. Edit the event, cancel the booking, and verify that its time becomes available again.
+| $75 session, $0.75/km | Travel | Total |
+| --- | ---: | ---: |
+| Destination in Greater Montréal | $0 | $75 |
+| Outside, 120 km, one-way policy | $90 | $165 |
+| Outside, 120 km, round-trip policy | $180 | $255 |
 
-The decorative schedule on the home-page hero is clearly marked Preview. The event cards beneath it, dashboard records and booking forms use the actual server data.
+Quotes are signed, expire after 15 minutes and are bound to the exact address, pricing policy, event/reservation and browser session. Python verifies them and ignores submitted distance/total fields. Existing reservations retain their original price and location terms after event edits.
 
-Read **`DEMO_GUIDE.md` next** for a 9-minute-30-second presentation, a setup checklist, likely questions and code pointers.
+Fixed bookings confirm immediately. Mobile bookings reserve the slot as `pending_review`. The photographer recalculates/checks the address and travel feasibility. An unchanged address and total confirm the request; changes become `awaiting_client`. The client refreshes the original receipt and accepts or declines. Declining releases the slot; quote revisions reject stale approval. No payments or emails occur.
 
-## Client locations, comments and travel fees
+Gaps prevent overlapping reservations but do not optimize driving time between different venues. The photographer checks that during review. Pending requests hold their slots until resolved or cancelled.
 
-When creating or editing an event, choose **At a fixed venue** or **At the client's chosen location**. Mobile services require a public starting point, a per-kilometre rate and a one-way/round-trip choice. The form suggests CAD $0.75/km; this is an editable example, not a regulated or recommended industry rate. Session lengths can be 5–720 minutes, with 0–240 minutes between appointments.
+## Code and JSON model
 
-The free area is defined as the [CMM's 82 municipalities](https://cmm.qc.ca/a-propos/territoires-et-municipalites/), checked November 24, 2026. This is an explicit product definition of Greater Montréal, not a distance radius or the larger census metropolitan area. Montréal, Laval, Longueuil, Terrebonne and Mascouche are included. A destination outside the list requires a road distance from the published starting point. For a Montréal borough, clients should enter Montréal.
-
-The visitor enters the venue/address, municipality and (outside the free area) one-way road distance. The UI updates the estimate immediately; Python independently recalculates it. **Road distance is entered manually, not obtained from a map API.** No address is transmitted to a mapping service. The photographer must verify the address, municipality, driving distance and travel feasibility.
-
-| Example: $75 session, $0.75/km | Travel fee | Total |
-| --- | --- | --- |
-| Greater Montréal municipality | $0 | $75 |
-| Outside the area, 120 km one way, one-way policy | $90 | $165 |
-| Outside the area, 120 km one way, round-trip policy | $180 | $255 |
-
-For an outside destination, the **full distance from the starting point** is billed; the distance within the free area is not subtracted. Distance has at most one decimal place, monetary amounts use integer cents, and fractional cents round half up. The rate, base price and location are copied into each reservation so later edits do not change old terms.
-
-Fixed-venue bookings confirm immediately. Client-location bookings reserve the slot with status `pending_review`. The owner opens **Review location** and checks/corrects the municipality and road distance. If the total remains the same, the booking confirms. If it changes, status becomes `awaiting_client`: the client must refresh their private booking page and accept or decline. Declining cancels the reservation and releases the slot. Quote revision numbers reject stale approvals. Nothing sends an email or charges money.
-
-Comments are optional, limited to 1,000 characters, escaped when displayed, and visible only on the client's session-bound booking page and the owning photographer's private pages. They are never included on the public event page. Pending requests hold their slots until resolved or cancelled; there is no automatic expiry or automatic travel-time scheduling.
-
-## Upgrade from the first package
-
-1. Stop the old server with Ctrl+C and keep a backup of its folder.
-2. Extract this updated ZIP into a separate folder.
-3. Copy your old `minisession-desk/instance` folder into the new `minisession-desk` folder **before starting it**. This preserves `data.json`, including accounts and bookings. Do not share this file publicly.
-4. Run the new launcher and sign in with your existing account. A new virtual environment may be installed on first launch.
-
-Existing events without a location mode behave as fixed-venue sessions, and existing bookings without new fields remain readable. The app removes the exact old generated demonstration sentence from the original portrait-template description; it does not rewrite custom descriptions. Do not run the old and new servers against the same data file simultaneously. The ZIP itself contains no runtime data.
-
-## What works
-
-| Course requirement | Implementation |
+| File | Responsibility |
 | --- | --- |
-| Public page | Home page and published event booking pages |
-| Register / login | Server validation; scrypt password hashes; signed session cookies |
-| Private per-user CRUD | Create/read/edit/delete events; each protected route checks ownership |
-| JavaScript DOM feature | Live schedule count, morning/afternoon filter, selected-time summary |
-| Server validation | Required text, email, numeric bounds, dates, status and slot ownership |
-| Persistence without SQL | JSON file with users, events, slots and bookings |
-| Authentication and authorization | Login decorator plus owner checks; private receipt permissions |
-| Working end-to-end workflow | Owner creates event → guest books → owner manages/cancels |
+| `app.py` | Routes, sessions, CSRF, ownership, signed quotes and booking transactions |
+| `validation.py` | Input validation, schedule generation and Montréal/DST conversion |
+| `scheduling.py` | Cross-event conflicts and safe empty-slot changes |
+| `storage.py`, `data_integrity.py` | JSON transactions, atomic replacement and record/relation checks |
+| `routing.py`, `travel.py` | Map providers, free service area and integer-cent pricing |
+| `templates/`, `static/` | Escaped HTML, responsive styling and DOM interactions |
+| `tests/`, `scripts/` | Regression checks, HTML validation and private backups |
 
-The milestone minimum is working front end and an authentication skeleton. This build also implements the main booking workflow. Final submission still needs the student's GitHub remote, deployment, report and individual review.
+`instance/data.json` holds `users`, `events`, `slots`, `bookings`. A user owns events, an event owns slots, and a booking references its event and unique slot. IDs are random UUIDs; money is cents, distance is tenths of kilometres, timestamps are UTC. All displayed appointment times use `America/Toronto`. Ambiguous/nonexistent DST times are rejected.
 
-## Code map
+## Security and limits
 
-| File | Purpose |
-| --- | --- |
-| `app.py` | Flask factory, routes, sessions, CSRF, owner checks and booking transaction |
-| `validation.py` | Input validation and local-time-to-UTC slot generation |
-| `travel.py` | Free-area municipality list, integer distance pricing and saved booking terms |
-| `storage.py` | Locked JSON read/modify/write with atomic file replacement |
-| `run.py` | Local demo runner with debug disabled and a temporary session key |
-| `serve.py` | Optional single-process Waitress runner with environment configuration |
-| `templates/` | Jinja-rendered HTML, labels and error messages |
-| `static/css/styles.css` | Responsive styles, focus states and mobile layouts |
-| `static/js/app.js` | Progressive enhancement; server remains authoritative |
-| `tests/test_app.py` | Automated integration, security and concurrency tests |
-| `AI_LOG.md` | Honest AI contribution and review notes |
+Passwords use scrypt hashes. Every POST needs a session CSRF token. Login replaces the session. Private routes verify ownership on the server. Jinja escapes user text; JavaScript uses `textContent`; CSP blocks inline scripts. Receipts require both the booking ID and the creating browser's session. Cookies are HttpOnly/SameSite=Lax; HTTPS hosting must set `COOKIE_SECURE=1`.
 
-## Data and security decisions
+A single-process lock covers availability checks and writes. Data is saved through fsync and atomic replacement. **One Waitress process/one service instance** must use persistent storage. Multiple workers/replicas sharing the file are unsupported. Invalid storage produces 503 without resetting records.
 
-The first run creates `instance/data.json`. Nothing in `instance/` is included in Git or this distribution. The file is outside the public static directory. Passwords are hashed; client names/emails are stored in plaintext in the local JSON file and visible to the relevant photographer. Use fictional data for the milestone.
+Limits: no password reset, email verification, rate limiting, customer accounts, account-deletion UI, outbound email, payments, calendar sync or automatic retention. Losing the receipt cookie requires contacting the photographer. Map data and public provider availability have limits; matched-address confirmation and owner review remain necessary. Addresses/coordinates go to map providers; names/emails/comments do not. See `/privacy`.
 
-Events own slots; bookings refer to an event and slot. Each new booking stores its location, base price and travel policy. Form-supplied prices, fee totals, owner IDs and booking status are ignored. The owner can update event details and location/travel settings for future reservations. A revised travel quote requires the client's approval when its total differs from the initially submitted estimate. Schedule times remain fixed after creation so existing reservations cannot silently move.
+## Upgrade and backups
 
-Dates are entered in America/Toronto, the time zone used for Montréal. Slot timestamps are stored in UTC and displayed in Montréal time. Ambiguous or nonexistent daylight-saving transition times are rejected. An event must be in the future, at most 366 days ahead, on one calendar day, and contain at most 48 slots.
-
-All writes use POST and a session-bound CSRF token. Templates escape user text. Responses set a Content Security Policy and other basic security headers. Session cookies are signed, not encrypted: the app stores identifiers and CSRF/receipt permissions in them, never passwords or client contact details. Cookies use HttpOnly and SameSite=Lax; Secure must be enabled when deployed over HTTPS.
-
-One `RLock` protects the entire availability-check-and-booking-write operation inside one server process. A temporary file is flushed and atomically replaces the original file. This prevents simultaneous threads in **this process** from reserving the same slot. It does not coordinate multiple server processes or machines. Atomic replacement is not a backup strategy.
-
-Cancelling a booking deletes that booking and frees its future slot. There is no undo. Deleting an event is blocked until its bookings are cancelled. Malformed JSON is reported as unavailable instead of silently erasing data.
-
-## Verification
+Stop the old server and keep a private backup. Extract this package separately, then copy your existing `instance` folder into the new project before starting it. Never publish runtime data.
 
 ```powershell
-# Windows, after creating .venv
+.\.venv\Scripts\python.exe scripts\backup_data.py instance\data.json backups\data-2026-12-01.json
+```
+
+This validates a snapshot and refuses to overwrite existing files. Keep backups private and off the host. Restore only with the server stopped: preserve the current file, copy a known-good backup to the configured data path, restart and verify `/health` and the dashboard.
+
+## Verification and final submission
+
+```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-```bash
-# macOS / Linux
-.venv/bin/python -m pip install -r requirements-dev.txt
-.venv/bin/python -m pytest -q
-```
+[VERIFICATION.md](VERIFICATION.md) records completed checks and their limits. [FINAL_PRESENTATION.md](FINAL_PRESENTATION.md) contains the nine-minute flow and defense notes. The four-page report is `submission/Final_Report.pdf`.
 
-Tests use temporary data and fictional accounts. See `VERIFICATION.md` for the actual checks performed and their limits. Test results do not replace a rehearsal in your own browser.
+[DEPLOYMENT.md](DEPLOYMENT.md) gives host settings and persistent-storage requirements. No deployment has been verified. Static hosting cannot run Flask; Render's free web tier does not preserve the JSON file on restarts. Use persistent storage.
 
-## Optional deployment setup
-
-Deployment is not included in this milestone package. `run.py` is for localhost only. `serve.py` uses one Waitress process with four threads, preserving the storage-lock assumption.
-
-Set a strong persistent `SECRET_KEY` through the host's environment settings. Generate one locally with `python -c "import secrets; print(secrets.token_hex(32))"`; do not commit it. Also configure `DATA_PATH` to an absolute file on persistent storage, `PORT` to the required port, and `HOST` to the bind interface required by the host. Set `COOKIE_SECURE=1` when visitors use HTTPS. Then run `python serve.py` behind the host's HTTPS termination. Do not use multiple workers/replicas with this JSON store.
-
-Before public use, add login/booking abuse protection, a backup policy and an operational privacy/deletion process. This milestone has no rate limiting, email verification, password reset or audit history. It has no payment processing, email sending, customer accounts or calendar integration. Those excluded product features were outside the proposal's scope; deployment hardening remains future work.
-
-## Git and submission
-
-The ZIP contains a local Git repository with actual commits made during this build. Nothing has been pushed to GitHub, and no past work history was fabricated. The AI-generated commits identify the assistant; set your own Git identity for your future reviewed edits. Create the required remote and push your repository yourself, or provide the destination for help. Keep credentials and runtime data out of commits. Do not use the final-submission `final` tag until the actual final freeze.
+The delivery includes the actual Git history as `history.bundle`, excluding live data/secrets. See the checklist to restore it, push to a public GitHub repository and create `final` at code freeze. Do not manufacture earlier commits. Submit through Moodle after verifying the live application and report.
 
 ## Troubleshooting
 
-| Problem | Action |
+| Symptom | Action |
 | --- | --- |
-| `No module named flask` | Use the virtual environment's Python and install `requirements.txt` with that same interpreter. |
-| `python` / `py` not found | Install Python 3.10+ and reopen the terminal. |
-| Port 5000 already in use | Stop the older demo terminal with Ctrl+C; run one copy only. |
-| Browser says connection refused | Keep the server console open and confirm it prints `Running on http://127.0.0.1:5000`. |
-| Form expired | Reload the page; a server restart with the temporary key invalidates old sessions/forms. |
-| Account still exists after restart | Expected: data persists. Sign in with the same account. |
-| No morning slots in portrait template | Expected: these sessions are from 14:00–17:00. Select All day or Afternoon. |
-| Event does not appear publicly | Ensure the event is Published and its date is still in the future. |
-| Booking says Location review | The photographer must open its Review location page and verify the request. |
-| Quote says Awaiting client approval | Refresh the client's original booking page and accept or decline the revised total. |
-| Storage unavailable | Stop the app and inspect/restore the local JSON from your own backup; do not delete live data as a repair shortcut. |
-
-For a clean fictional rehearsal only: stop the server, move `instance/data.json` to a backup filename, and restart. A new empty file is created. Do not do this with real client data.
+| Missing Flask | Install requirements with the same virtual-environment Python used to run the app. |
+| Port already used | Stop the older server; run one copy only. |
+| Form expired after restart | Reload. The local runner's temporary session key changes, but data remains. |
+| Event absent publicly | Publish it and choose a future date. |
+| Slot unavailable | Check this event and overlapping events owned by the same photographer. |
+| Address lookup fails | Include street number, municipality and postal code; check the origin too. Retry if the provider is unavailable. |
+| Storage unavailable | Stop the app and inspect/restore a private backup. Do not delete data to bypass the error. |
