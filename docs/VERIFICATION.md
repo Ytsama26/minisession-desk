@@ -1,6 +1,6 @@
 # Final verification record
 
-Checked by the assistant on **December 1, 2026**, on Linux with Python 3.12. All automated application checks used temporary fictional data. Existing user records were not reset or published.
+AI-assisted application verification completed on **December 1, 2026**, on Linux with Python 3.12. The automated checks used temporary fictional data. Existing user records were not reset or published.
 
 | Check | Observed result |
 | --- | --- |
@@ -15,12 +15,13 @@ Checked by the assistant on **December 1, 2026**, on Linux with Python 3.12. All
 | Live Waitress HTTP | Health, registration, event publication, booking with comments, duplicate conflict, owner visibility and receipt isolation passed through a real local HTTP server. |
 | Live road service | Public-address Montréal → Trois-Rivières lookup returned **138.5 km**, outside the free area. At $0.75/km: **$103.88 travel**, **$178.88 total** for a $75 session. This is an observed route, not a fixed guarantee for all addresses. |
 | Report and slides | Four-page report and three-slide deck rendered and visually reviewed. |
+| GitHub publication | Public repository read access verified; original project history preserved. |
 
 A new host allowlist test initially found that rendering a normal error page after Host rejection tried to build links without a URL adapter. The error handler now returns a simple 400 response in that case; the regression passes.
 
 ## Repeatable checks
 
-With the project's virtual-environment Python:
+Run these commands from the repository root with the project's virtual-environment Python:
 
 ```bash
 python -m pip install -r requirements-dev.txt
@@ -56,7 +57,7 @@ Replace the URL placeholders with actual verified URLs. The builder rejects a re
 
 - No successful graphical app/browser, mobile viewport, keyboard-only or screen-reader review is claimed. DOM assertions and HTML checks do not test CSS rendering or native browser validation.
 - The Windows launcher has not been executed on Windows in this workspace. Rehearse on the presentation computer.
-- Docker image build, public deployment, GitHub accessibility, persistent-volume restart behavior and Moodle submission have not been completed here.
+- Docker image build, public deployment, persistent-volume restart behavior and Moodle submission remain pending.
 - The storage tests cover one process. There is no multi-process, scale, comprehensive penetration-test or production-readiness claim.
 - Public map services can be unavailable, incomplete or imprecise. Check matched addresses; never substitute invented distance when demonstrating an outage.
 

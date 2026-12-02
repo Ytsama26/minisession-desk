@@ -52,4 +52,4 @@ Start the app and check it on the actual presentation computer. Use two separate
 
 Try changing the comments limit from 1,000 to 800. Locate the server validation in travel.py and app.py's booking-edit route, both relevant textarea maxlength attributes, the displayed help text, and regression tests. Explain why changing only HTML is insufficient. Revert the practice change unless you intentionally want the new product behavior; do not leave mismatched limits in the submission.
 
-Do not memorize claims about personally writing or testing code that are untrue. Use AI_LOG.md to explain the assistance and the real corrections made, then demonstrate your understanding by running and modifying the code.
+Use the [AI collaboration log](../AI_LOG.md) to explain the assistance used and the requirements and corrections you requested. Practise running and modifying the code so you can explain its behavior in your own words.

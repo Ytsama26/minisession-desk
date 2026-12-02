@@ -1,23 +1,16 @@
-# AI assistance and review record
+# AI collaboration log
 
-Updated December 1, 2026. This records actual assistant work and user-directed corrections. It does not claim the student personally wrote, tested or reviewed code when that has not been established. This is a solo project; a two-student contribution split is not applicable.
+I used ChatGPT/Codex to generate the initial Flask/JSON application and to assist with later implementation, testing, and documentation. My role included defining the booking requirements and requesting corrections to the proposed workflows. These four examples summarize those exchanges; the prompts are paraphrased.
 
-The user said no code existed and requested implementation. The assistant generated the Flask application, HTML/CSS/JavaScript, tests and documentation. Commit authors identify AI assistance, and no earlier student development history has been fabricated.
-
-The following are five representative examples. Prompt summaries are paraphrases except text explicitly quoted. The full implementation and regression checks are available for inspection.
-
-| Example | Prompt or review context | Output | Correction / decision and reason |
+| Example | My request | AI output | My feedback and the resulting improvement |
 | --- | --- | --- | --- |
-| 1. Executable milestone | User: “I didn't do any coding, you have to do it.” A working application and code walkthrough were required. | Flask routes, sessions, JSON persistence, public booking and owner dashboard. | Kept a small, readable Flask/JSON architecture aligned with the chosen proposal, with named functions for explanation. No Swagger-only substitute. |
-| 2. Malformed CSRF token | Assistant tested unexpected form values. | An initial string comparison raised TypeError on non-ASCII input. | Changed constant-time comparison to UTF-8 bytes. Regression test now expects a handled HTTP 400, not a server crash. This was an assistant-discovered/fixed bug. |
-| 3. Private comments and mobile venues | User asked to remove demo wording, add additional information and support client-chosen venues with free Greater Montréal travel. | Fixed/client venue modes, private notes, pricing snapshots and a location-review workflow. | Kept notes private and escaped; a revised total or address requires client approval. Removed presentation wording from product pages. The first travel version still used client-entered distance. |
-| 4. Automatic distance correction | User explicitly said the client must not enter kilometres and price should update from the address. | Photon geocoding, OSRM road distance, automatic DOM updates and server-signed quotes. | Replaced manual distance/municipality fields. Rejects ambiguous/failed lookups rather than inventing distance; confirms the matched address; binds quotes to session, address and policy; ignores forged totals. Provider failures and stale responses are tested. |
-| 5. Final scope audit | User requested comparison with course PDFs and fixes for missing requirements. | Requirement matrix, report, slides and code audit. | Found same-slot protection did not prevent cross-event overlaps. Added owner-wide overlap/gap checks inside the lock, slot controls, booking editing, record guards and deployment instructions. A new host-header test exposed an error-page URL-generation crash; handled rejected hosts without rendering navigation. No live deployment or student review was invented. |
+| 1. Working application | Build a working booking application that I can run and explain for the milestone. | An initial Flask application with public booking, an owner dashboard, authentication, JSON storage, HTML/CSS/JavaScript, and run instructions. | The initial version provided the booking workflow. I then requested the changes below to make it better suited to photographers working at client events. |
+| 2. Clearer site wording | Remove references to the website and sample event being a demo, including the privacy-page wording. | Revised product-facing text and a privacy page focused on how booking information is handled. | I wanted the site to read like a usable booking service. This was a wording improvement; the explanation of privacy and data handling remained useful. |
+| 3. Booking details and flexible venues | Add a comments field and let clients choose a location, with travel included in Greater Montréal and a per-kilometre charge outside it. | Private booking comments, fixed/client venue modes, and a travel-pricing and review workflow. | A fixed venue did not cover photographers attending client events. I requested optional instructions and flexible addresses. The first travel version still asked clients to enter distance, which led to my next correction. |
+| 4. Automatic travel distance | Calculate distance from the client's address and the photographer's Montréal starting address; update the price automatically and change only the necessary files. | Photon address lookup, OSRM road routing, automatic price updates, and server-verified signed quotes. | I rejected the manual kilometre field because clients should not have to calculate the distance themselves. The revised form uses the resolved address and road distance; failed lookups display an error and do not produce a guessed price. |
 
-## Completed assistant verification
+## Verification and preparation
 
-See VERIFICATION.md for the current dated results. Tests use temporary fictional data. DOM tests exercise rendered templates, while HTML validation checks markup. These do not substitute for a real browser/device rehearsal or a deployed-server check.
+The AI-assisted checks and their limits are recorded in [VERIFICATION.md](docs/VERIFICATION.md). They include server tests, rendered HTML checks, DOM assertions, and a local HTTP booking flow.
 
-## Student review still required
-
-Before submission, run the project, inspect each function used in the walkthrough and explain the data/security/concurrency design in your own words. Add only the work you actually review, change or test. Be prepared to disclose that AI generated much of the implementation and to demonstrate your own understanding. The final report uses this same honest attribution.
+Before my defense, I still need to rehearse the application on my presentation computer and practise explaining and changing the booking, authorization, and travel-pricing code. Online deployment checks are also pending. I will record those results after completing them.

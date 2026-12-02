@@ -5,7 +5,7 @@ SOEN 287, Fall 2026 · Team Groundbreaker · Solo project
 
 A booking application for independent photographers. Photographers publish session days and manage reservations; clients choose an available time, provide private comments and see the price without creating an account. Sessions use a fixed venue or the client's address with automatic road-distance pricing.
 
-**Reviewed December 1, 2026.** The local application is implemented and tested. Repository: [Ytsama26/minisession-desk](https://github.com/Ytsama26/minisession-desk). A persistent live deployment and the `final` freeze tag remain pending. See [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md). The assistant generated and tested code; [AI_LOG.md](AI_LOG.md) records actual prompts/corrections without claiming student review that has not occurred.
+The local application is implemented and tested. Repository: [Ytsama26/minisession-desk](https://github.com/Ytsama26/minisession-desk). A persistent live deployment and the `final` freeze tag remain pending. See the [submission checklist](docs/SUBMISSION_CHECKLIST.md). The [AI collaboration log](AI_LOG.md) describes the AI-generated implementation and the requirements and corrections I requested.
 
 ## Stack and features
 
@@ -69,6 +69,8 @@ Gaps prevent overlapping reservations but do not optimize driving time between d
 | `routing.py`, `travel.py` | Map providers, free service area and integer-cent pricing |
 | `templates/`, `static/` | Escaped HTML, responsive styling and DOM interactions |
 | `tests/`, `scripts/` | Regression checks, HTML validation and private backups |
+| `docs/` | Deployment instructions, verification results, submission checklist and presentation guide |
+| `submission/`, `scripts/build_report.py` | Final PDF and the fonts/source needed to rebuild it; optional for running the app |
 
 `instance/data.json` holds `users`, `events`, `slots`, `bookings`. A user owns events, an event owns slots, and a booking references its event and unique slot. IDs are random UUIDs; money is cents, distance is tenths of kilometres, timestamps are UTC. All displayed appointment times use `America/Toronto`. Ambiguous/nonexistent DST times are rejected.
 
@@ -97,11 +99,11 @@ This validates a snapshot and refuses to overwrite existing files. Keep backups 
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-[VERIFICATION.md](VERIFICATION.md) records completed checks and their limits. [FINAL_PRESENTATION.md](FINAL_PRESENTATION.md) contains the nine-minute flow and defense notes. The four-page report is `submission/Final_Report.pdf`.
+[Verification results](docs/VERIFICATION.md) record completed checks and their limits. The [presentation guide](docs/FINAL_PRESENTATION.md) contains the nine-minute flow and defense notes. The [four-page report](submission/Final_Report.pdf) includes the architecture, security review and AI collaboration examples.
 
-[DEPLOYMENT.md](DEPLOYMENT.md) gives host settings and persistent-storage requirements. No deployment has been verified. Static hosting cannot run Flask; Render's free web tier does not preserve the JSON file on restarts. Use persistent storage.
+[Deployment instructions](docs/DEPLOYMENT.md) give host settings and persistent-storage requirements. No deployment has been verified. Static hosting cannot run Flask; Render's free web tier does not preserve the JSON file on restarts. Use persistent storage.
 
-The repository preserves the actual Git history, excluding live data/secrets. The downloadable submission archive also includes that history as `history.bundle`. See the checklist to restore an archive and create `final` at code freeze. Do not manufacture earlier commits. Submit through Moodle after verifying the live application and report.
+Clone this repository to get the source and its development history. See the [submission checklist](docs/SUBMISSION_CHECKLIST.md) to create `final` at code freeze and complete the Moodle submission after verifying the live application and report.
 
 ## Troubleshooting
 

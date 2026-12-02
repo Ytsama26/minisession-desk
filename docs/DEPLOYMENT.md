@@ -24,7 +24,7 @@ Generate a secret locally with `python -c "import secrets; print(secrets.token_h
 
 Render is a documented option, not a selected or purchased service. Persistent disks require paid compute. Check current pricing before choosing a plan. Free web services lose local file changes on restart/redeploy and are unsuitable for this JSON-backed submission.
 
-1. Push the project root to GitHub and connect a Python web service to it.
+1. Connect a Python web service to https://github.com/Ytsama26/minisession-desk.
 2. Select Python 3.12 and use the build/start commands above. Keep one service instance.
 3. Attach a persistent disk at `/var/data` and set `DATA_PATH` as above.
 4. Set the permanent secret, HTTPS/cookie settings and deployed hostname. Use the platform's `PORT`.
