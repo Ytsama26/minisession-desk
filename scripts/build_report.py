@@ -16,7 +16,7 @@ pdfmetrics.registerFont(TTFont('ReportSans', str(ROOT/'submission/fonts/Liberati
 pdfmetrics.registerFont(TTFont('ReportSans-Bold', str(ROOT/'submission/fonts/LiberationSans-Bold.ttf')))
 pdfmetrics.registerFontFamily('ReportSans', normal='ReportSans', bold='ReportSans-Bold', italic='ReportSans', boldItalic='ReportSans-Bold')
 parser = argparse.ArgumentParser()
-parser.add_argument('--repo-url', default='Not supplied or verified')
+parser.add_argument('--repo-url', default='https://github.com/Ytsama26/minisession-desk')
 parser.add_argument('--live-url', default='Not deployed or verified')
 args = parser.parse_args()
 INK = colors.HexColor('#173e36')

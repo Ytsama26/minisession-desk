@@ -29,12 +29,12 @@ The user confirmed that **Course Project: One Person Company** is another name f
 | Safe errors and secret handling | 400/404/409/413/503 responses; env secrets; debug off; bad map-response tests | Implemented |
 | Organized readable code | Named route/validation/storage/scheduling/routing modules | Implemented |
 | Solo/pair identity in README | Yedidia Tshitenge Ntambue; Groundbreaker; solo | Included; student should confirm spelling/section |
-| Real iterative Git history | Original milestone commits plus actual later fixes | Preserved in history.bundle |
-| Public GitHub repository and README | README prepared; no remote URL supplied | **Pending** |
+| Real iterative Git history | Original milestone commits plus actual later fixes | Preserved in Git and the archive's history.bundle |
+| Public GitHub repository and README | https://github.com/Ytsama26/minisession-desk | Public repository created; verify the published main revision |
 | No secrets/runtime data in repository | .gitignore; package excludes instance, environments and backups | Prepared and checked |
 | Tag/release named final | Must target the reviewed code freeze | **Pending** |
 | Live deployment | Waitress, environment reference, Dockerfile, deployment guide | **Pending; no live URL verified** |
-| PDF report with architecture/data/security/AI/limitations/run | submission/Final_Report.pdf, exactly four pages | Prepared; deployment/repository status must be updated after completion |
+| PDF report with architecture/data/security/AI/limitations/run | submission/Final_Report.pdf, exactly four pages | Repository URL included; deployment status must be updated after completion |
 | 3–5 AI examples with judgment | Five examples in AI_LOG.md and condensed report | Included; no invented student review |
 | 2–3 supporting slides | Three-slide editable presentation linked below | Prepared |
 | 8–10 minute working-app presentation | Nine-minute script, edge case, security measure, code anchors | Prepared; personal rehearsal pending |
@@ -66,9 +66,9 @@ The cloned folder contains the same committed source and documentation. Keep any
 
 1. Use the reviewed project copy; if you have a newer unshared local copy, reconcile it before freezing. The One Person Company document identity is confirmed.
 2. Review the implementation and record only your actual review/rehearsal in AI_LOG.md. Confirm README name/section.
-3. Create or supply a public GitHub repository. Set your own Git identity for future changes. Add its actual URL as `origin`, then push `main`. Verify public access while signed out.
+3. Verify the published `main` revision at https://github.com/Ytsama26/minisession-desk while signed out. The remote URL is configured. Set your own Git identity for future changes; keep the original AI-attributed commits intact.
 4. Deploy using persistent JSON storage and HTTPS. Complete the restart/persistence, privacy, concurrency and mapping checks in DEPLOYMENT.md.
-5. Update the report/checklist with the actual repository and deployed URLs, without increasing the report beyond four pages. Recheck it after exporting.
+5. Update the report/checklist with the verified live URL, without increasing the report beyond four pages. The repository URL is already included. Recheck the report after exporting.
 6. When no further code changes remain, commit your final reviewed changes, then run:
 
 ```bash
