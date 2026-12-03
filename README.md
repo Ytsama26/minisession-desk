@@ -5,7 +5,9 @@ SOEN 287, Fall 2026 · Team Groundbreaker · Solo project
 
 A booking application for independent photographers. Photographers publish session days and manage reservations; clients choose an available time, provide private comments and see the price without creating an account. Sessions use a fixed venue or the client's address with automatic road-distance pricing.
 
-The local application is implemented and tested. Repository: [Ytsama26/minisession-desk](https://github.com/Ytsama26/minisession-desk). The TA's November 26, 2026 announcement makes online deployment optional for bonus points; the local application can be used for the final demonstration. Free hosting is being prepared, and the `final` freeze tag remains pending. See the [submission checklist](docs/SUBMISSION_CHECKLIST.md). The [AI collaboration log](AI_LOG.md) describes the AI-generated implementation and the requirements and corrections I requested.
+**Live application:** [yedidiat.pythonanywhere.com](https://yedidiat.pythonanywhere.com/). It runs on PythonAnywhere's free Beginner plan. HTTPS, booking/privacy controls, automatic travel pricing and persistence after a web-worker reload were verified on December 3, 2026. Register a photographer account to create your own events; local accounts and bookings are separate from the hosted version.
+
+Repository: [Ytsama26/minisession-desk](https://github.com/Ytsama26/minisession-desk). The TA's November 26 announcement makes deployment optional for bonus points; the local application remains a presentation fallback. The `final` tag identifies the reviewed submission. See the [submission checklist](docs/SUBMISSION_CHECKLIST.md). The [AI collaboration log](AI_LOG.md) describes the AI-generated implementation and the requirements and corrections I requested.
 
 ## Stack and features
 
@@ -101,9 +103,9 @@ This validates a snapshot and refuses to overwrite existing files. Keep backups 
 
 [Verification results](docs/VERIFICATION.md) record completed checks and their limits. The [presentation guide](docs/FINAL_PRESENTATION.md) contains the nine-minute flow and defense notes. The [four-page report](submission/Final_Report.pdf) includes the architecture, security review and AI collaboration examples.
 
-[Optional deployment instructions](docs/DEPLOYMENT.md) describe a free PythonAnywhere setup and the checks needed before claiming the online version works. No live URL has been verified yet. The local launchers above remain the presentation fallback.
+[Deployment instructions](docs/DEPLOYMENT.md) document the verified free PythonAnywhere setup. Renew the free web app from its Web tab before **January 3, 2027**, then monthly if it is still needed. The local launchers above remain the presentation fallback.
 
-Clone this repository to get the source and its development history. See the [submission checklist](docs/SUBMISSION_CHECKLIST.md) to verify the working application and report, create `final` at code freeze, and complete the Moodle submission. Optional hosting is not a prerequisite for submission.
+Clone this repository to get the source and its development history. See the [submission checklist](docs/SUBMISSION_CHECKLIST.md) for the reviewed `final` version, presentation rehearsal and Moodle submission. Hosting is optional and is not a prerequisite for submission.
 
 ## Troubleshooting
 

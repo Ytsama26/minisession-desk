@@ -17,7 +17,7 @@ pdfmetrics.registerFont(TTFont('ReportSans-Bold', str(ROOT/'submission/fonts/Lib
 pdfmetrics.registerFontFamily('ReportSans', normal='ReportSans', bold='ReportSans-Bold', italic='ReportSans', boldItalic='ReportSans-Bold')
 parser = argparse.ArgumentParser()
 parser.add_argument('--repo-url', default='https://github.com/Ytsama26/minisession-desk')
-parser.add_argument('--live-url', default='Local version; optional free hosting not yet verified')
+parser.add_argument('--live-url', default='https://yedidiat.pythonanywhere.com/')
 args = parser.parse_args()
 INK = colors.HexColor('#173e36')
 MUTED = colors.HexColor('#596d63')
@@ -53,7 +53,7 @@ def diagram():
         d.add(String(x+w/2,y+29,top,textAnchor='middle',fontName='ReportSans-Bold',fontSize=10,fillColor=INK))
         d.add(String(x+w/2,y+13,bottom,textAnchor='middle',fontName='ReportSans',fontSize=8,fillColor=MUTED))
     box(0,75,144,'Browser','HTML / CSS / JavaScript')
-    box(184,75,144,'Flask + Waitress','Sessions / validation / ownership')
+    box(184,75,144,'Flask / WSGI','Sessions / validation / ownership')
     box(368,75,144,'JSON storage','One process / atomic writes')
     box(184,8,144,'Photon + OSRM','Address lookup / road distance')
     for x1,x2 in [(144,184),(328,368)]:
@@ -77,7 +77,7 @@ p('The free area is the 82 CMM municipalities, classified from the resolved Qué
 p('Fixed bookings confirm immediately. Mobile requests reserve the time pending the photographer\'s feasibility review. A changed address or total needs client approval; a declined quote releases the slot. Notes and addresses stay off public pages. Payments, contracts, outbound emails, calendar sync and customer accounts remain outside the chosen MVP.')
 h('3. Running the application')
 p('On Windows, extract the package and double-click <b>START_WINDOWS.cmd</b>, or create a Python virtual environment, install <b>requirements.txt</b> and run <b>python run.py</b>. Open <b>http://127.0.0.1:5000</b>. There are no default credentials. Register a photographer and create a future event. Use an incognito window for the client flow. The local runner has no debugger and uses a temporary session key; stored records survive restart.')
-p('Internet is required for dependency installation and live mapping. The TA\'s November 26 announcement makes online deployment optional for bonus points. The local application remains available for the demonstration. Optional hosting needs a stable environment secret, HTTPS and persistent JSON storage; setup is in docs/DEPLOYMENT.md. Use one server process.','ReportSmall')
+p('The optional online version runs free on PythonAnywhere at <b>'+escape(args.live_url)+'</b>. Hosting uses one WSGI worker, HTTPS, a stable private secret and persistent JSON outside the checkout. Register separately on the hosted version; local records are not uploaded. Internet is required for live mapping. The local version remains the presentation fallback. Setup and free-account renewal are in docs/DEPLOYMENT.md.','ReportSmall')
 
 page('Architecture and data')
 h('4. Request and storage boundaries')
@@ -104,12 +104,12 @@ table(['Threat / boundary','Implemented control and practical limit'],[
 ('CSRF and XSS','Every POST checks a session CSRF token using constant-time byte comparison. Jinja autoescapes strings; browser updates use textContent. CSP forbids inline scripts. User HTML is not marked safe.'),
 ('Forged travel prices','A signed, 15-minute quote is bound to the browser session, exact address, pricing policy and event/booking. The server verifies it and recalculates cents; client-entered distances/totals are ignored. Quote revisions reject stale approvals.'),
 ('Privacy and failure','Private receipts need both an unguessable ID and the creating browser session. Errors handle bad input, storage and provider failures. Public pages omit client data. Host allowlisting is configurable; rejected hosts have a safe error response.')],[112,400])
-h('8. AI-assisted verification: December 1, 2026')
+h('8. AI-assisted verification: December 1–3, 2026')
 table(['Check','Result'],[
 ('Server regressions','114 passed: auth, ownership, input/DST handling, persistence, concurrent bookings, signed quotes, record guards, backup safety and host/cookie settings.'),
 ('Rendered HTML / DOM','22 rendered page states: zero HTML errors. 45 JSDOM assertions passed against four rendered states, including stale map responses and quote invalidation.'),
-('Live HTTP / map integration','Waitress flow passed registration, publish, booking, duplicate conflict and privacy checks. Live public-address routing returned 138.5 km Montréal to Trois-Rivières: $103.88 travel at $0.75/km, $178.88 with a $75 session.')],[112,400])
-p('These checks used fictional data. Manual browser/accessibility review and Windows rehearsal remain pending. Docker and online-hosting checks apply only if those optional deployment options are used. The tests cover one process, not production load. See docs/VERIFICATION.md for the recorded results and repeatable commands.','ReportSmall')
+('Hosted HTTP / mapping','PythonAnywhere passed HTTPS, registration, fixed/mobile booking, duplicate/privacy checks and persistence after worker reload. Montréal travel was free; a 138.5 km Trois-Rivières trip added $103.88 to a $75 session ($178.88 total). Desktop Chrome address updates and time filtering also worked.')],[112,400])
+p('These checks used fictional data. Full mobile/accessibility review and Windows rehearsal remain pending; Docker was not used. The tests cover one process, not production load. See docs/VERIFICATION.md for the dated local/hosted results and repeatable commands.','ReportSmall')
 
 page('AI collaboration and next steps')
 h('9. Four representative AI examples')
@@ -124,10 +124,10 @@ p('My current MVP is limited to one server process and depends on map-provider a
 table(['Final delivery item','Current status'],[
 ('Repository URL',escape(args.repo_url)),
 ('Optional online version',escape(args.live_url)),
-('Code-freeze tag','The final tag will identify the reviewed submission; online hosting is optional.'),
+('Code-freeze tag','The repository tag final identifies the reviewed submission. Online hosting is optional.'),
 ('Presentation / submission','Three slides and a nine-minute guide are prepared. I still need to rehearse, complete the defense and submit through Moodle.')],[112,400])
 p('Course references: CourseProject2026.pdf; SOEN287_Project_Scope.pdf; the proposal and course outline. The TA announcement Final Demo - Additional Information (November 26, 2026) clarifies that deployment is optional for bonus points. Four pages meet both report-length instructions.','ReportSmall')
-p('Technical references: CMM territory list (cmm.qc.ca/a-propos/territoires-et-municipalites/); Photon (github.com/komoot/photon); OSRM HTTP API; Render web-services/disks/free documentation; Flask Waitress documentation. Full links and operating steps appear in the repository.','ReportSmall')
+p('Technical references: CMM territory list (cmm.qc.ca/a-propos/territoires-et-municipalites/); Photon (github.com/komoot/photon); OSRM HTTP API; PythonAnywhere free-account, Flask, HTTPS and allowlist documentation; Flask Waitress documentation. Full links and operating steps appear in the repository.','ReportSmall')
 
 out=ROOT/'submission'/'Final_Report.pdf';out.parent.mkdir(exist_ok=True)
 def decorate(canvas, doc):

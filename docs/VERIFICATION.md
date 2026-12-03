@@ -19,6 +19,22 @@ AI-assisted application verification completed on **December 1, 2026**, on Linux
 
 A new host allowlist test initially found that rendering a normal error page after Host rejection tried to build links without a URL adapter. The error handler now returns a simple 400 response in that case; the regression passes.
 
+## Public deployment: December 3, 2026
+
+Live URL: **https://yedidiat.pythonanywhere.com/**. PythonAnywhere Beginner plan, Python 3.12, one WSGI worker, private settings and persistent JSON outside the checkout. No paid resources were selected.
+
+| Hosted check | Observed result |
+| --- | --- |
+| HTTPS and health | Home and `/health` returned 200; health reported `ok`. HTTP redirected to HTTPS with 302. |
+| Cookies and headers | Secure, HttpOnly, SameSite=Lax cookies; CSP, DENY frame policy and nosniff headers verified. |
+| Working booking flow | Two fictional owners registered; fixed and client-location events published; both types accepted a booking with private comments. |
+| Conflict and privacy | A stale second booking returned 409; another session could not open the receipt; another owner received 404 for management; public pages omitted client details; invalid CSRF returned 400. |
+| Automatic travel | Montréal address: $0 travel, $75 total. Public Trois-Rivières address: 138.5 km, $103.88 travel at $0.75/km, $178.88 total. Unknown address returned a clear error. |
+| Restart persistence | After reloading the PythonAnywhere web worker, a fresh login worked and the same events, bookings and private comments remained. |
+| Desktop browser | Home layout inspected in Chrome. Entering addresses automatically updated the matched address, distance and price; the morning/all-day filter updated the available-time list. |
+
+The route check used public municipal addresses: 275 Rue Notre-Dame Est, Montréal, and 1325 Place de l'Hôtel-de-Ville, Trois-Rivières. Photon supplied resolved addresses; the hosted OSRM endpoint was `router.project-osrm.org`. Distances are observed results, not guarantees for other addresses. Temporary verification events and bookings were removed after testing.
+
 ## Repeatable checks
 
 Run these commands from the repository root with the project's virtual-environment Python:
@@ -55,9 +71,9 @@ Replace the URL placeholders with actual verified URLs. The builder rejects a re
 
 ## Limits and rehearsal still required
 
-- No successful graphical app/browser, mobile viewport, keyboard-only or screen-reader review is claimed. DOM assertions and HTML checks do not test CSS rendering or native browser validation.
+- Desktop Chrome checks are described above. A full mobile-viewport, keyboard-only and screen-reader review remains pending. DOM assertions and HTML checks do not replace those reviews.
 - The Windows launcher has not been executed on Windows in this workspace. Rehearse on the presentation computer.
-- Docker image build, optional public deployment and hosted-storage restart checks have not been completed. The TA's November 26 announcement makes deployment optional for bonus points. Moodle submission is a separate required step.
+- The optional public deployment and hosted restart checks passed. Docker was not used or built. The TA's November 26 announcement makes deployment optional for bonus points. Moodle submission is a separate required step.
 - The storage tests cover one process. There is no multi-process, scale, comprehensive penetration-test or production-readiness claim.
 - Public map services can be unavailable, incomplete or imprecise. Check matched addresses; never substitute invented distance when demonstrating an outage.
 

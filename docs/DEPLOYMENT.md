@@ -2,13 +2,15 @@
 
 The TA announcement **Final Demo – Additional Information**, dated **November 26, 2026**, says online deployment is optional and eligible for bonus points. This updates the older scope PDF. The application can be demonstrated locally using `START_WINDOWS.cmd` or `python run.py`.
 
-The hosting budget is **$0**. No paid resources have been selected. A PythonAnywhere Beginner account is the free option being prepared; no public deployment or working hosted map lookup has been verified yet. Keep the local copy ready for the presentation.
+**Live application: https://yedidiat.pythonanywhere.com/**. The hosting budget is **$0**, using PythonAnywhere's Beginner account. HTTPS, account registration, fixed/mobile bookings, duplicate conflicts, privacy, automatic mapping and persistence after a web-worker reload were verified on **December 3, 2026**. See [VERIFICATION.md](VERIFICATION.md) for the actual checks and limits. Keep the local copy ready for the presentation.
+
+The current Web tab expiry is **January 3, 2027**. Before that date, sign in and click **Run until 1 month from today**; repeat monthly while the site is needed for grading. This renewal does not require an upgrade. Hosted accounts and bookings are separate from any local JSON data.
 
 ## PythonAnywhere Beginner account
 
 Official information checked December 3, 2026: the free account provides one Python web application, one worker, 512 MiB of persistent file storage, HTTPS on the assigned PythonAnywhere domain, and restricted outbound access. The web application has a one-month expiry; renew it from the dashboard when required to keep it available for grading.
 
-The free outbound allowlist includes `photon.komoot.io` and `router.project-osrm.org`. The app's default `routing.openstreetmap.de` host is not listed, so use the compatible OSRM endpoint below through an environment setting. Live route calculation must still be tested from the hosting account before treating deployment as complete.
+The free outbound allowlist includes `photon.komoot.io` and `router.project-osrm.org`. The app's default `routing.openstreetmap.de` host is not listed, so the hosted app uses the compatible OSRM endpoint below through an environment setting. Live hosted lookup returned a free Montréal quote and a 138.5 km route to Trois-Rivières. Future deployments should repeat these checks because external mapping services can fail.
 
 1. Create a **Beginner / $0** account at https://www.pythonanywhere.com/pricing/ .
 2. Open a Bash console. Clone this repository, then create a virtual environment using a Python version also available in the Web tab (Python 3.12 is the locally tested version):
@@ -73,7 +75,7 @@ application = create_app()
 6. Leave the free plan at **one web worker**. In the Web tab, enable **Force HTTPS**, save, and reload. Keep the default Flask static route, or map only `/static/` to `/home/YOUR_USERNAME/minisession-desk/static`. Never expose the data or settings directories.
 7. Perform the checks below. If free hosting cannot run the full application reliably, use the local version; paid hosting is not needed for the final demo.
 
-## Hosted checks before adding a live URL
+## Hosted verification and future redeployments
 
 - Open the assigned HTTPS URL and `/health`; confirm HTTP redirects to HTTPS.
 - Register a fictional photographer, publish a future event and book from a separate client browser session. Confirm comments stay private and a duplicate booking is rejected.

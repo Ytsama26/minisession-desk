@@ -17,7 +17,7 @@ Project: MiniSession Desk. The implementation was checked against the course req
 
 | Requirement | Evidence in this build | Status |
 | --- | --- | --- |
-| Useful public-facing application | Home, published session pages, guest booking and private receipts | Implemented; can be demonstrated locally |
+| Useful public-facing application | Home, published session pages, guest booking and private receipts | Implemented; local and hosted flows verified |
 | Account registration/login, hashed passwords | Auth routes; Werkzeug scrypt; security tests | Implemented |
 | Authenticated CRUD with owner isolation | Event CRUD, empty-slot CRUD, booking edit/cancel; ownership tests | Implemented |
 | Meaningful JavaScript DOM feature | Schedule preview, time filter, address/price updates | Implemented; DOM checks passed |
@@ -31,9 +31,9 @@ Project: MiniSession Desk. The implementation was checked against the course req
 | Real iterative Git history | Original milestone commits plus actual later fixes | Preserved in the repository |
 | Public GitHub repository and README | https://github.com/Ytsama26/minisession-desk | Published; public read access verified |
 | No secrets/runtime data in repository | .gitignore; package excludes instance, environments and backups | Prepared and checked |
-| Tag/release named final | Must target the reviewed code freeze | **Pending** |
-| Online deployment bonus (optional) | Free PythonAnywhere setup in the deployment guide | Not yet deployed; local demonstration remains valid |
-| PDF report with architecture/data/security/AI/limitations/run | submission/Final_Report.pdf, exactly four pages | Repository URL and optional-deployment clarification included |
+| Tag/release named final | Repository tag `final` identifies the reviewed submission | Published at code freeze |
+| Online deployment bonus (optional) | https://yedidiat.pythonanywhere.com/ | Free hosting verified December 3; local fallback retained |
+| PDF report with architecture/data/security/AI/limitations/run | submission/Final_Report.pdf, exactly four pages | Repository/live URLs and verification results included |
 | 3–5 AI examples with judgment | Four examples in [AI_LOG.md](../AI_LOG.md) and the report | Included; implementation and user feedback distinguished |
 | 2–3 supporting slides | Three-slide editable presentation linked below | Prepared |
 | 8–10 minute working-app presentation | Nine-minute script, edge case, security measure, code anchors | Prepared; personal rehearsal pending |
@@ -49,26 +49,25 @@ Project: MiniSession Desk. The implementation was checked against the course req
 5. Added a health check, host/cookie deployment settings, private backup command and deployment packaging.
 6. Replaced stale manual-distance documentation; prepared the report, AI collaboration log and final presentation guide.
 
-## Remaining freeze and delivery steps
+## Final delivery and rehearsal
 
 1. Use the latest project copy; reconcile any newer local work before freezing.
 2. Review the implementation, rehearse the walkthrough, and record the completed review in [AI_LOG.md](../AI_LOG.md). Confirm the README name and section.
 3. Keep the published repository up to date and preserve its development history. Set your own Git identity for future changes.
 4. Verify the local booking flow, private dashboard, mobile-width layout and keyboard navigation on the presentation computer. Optional: use the free hosting setup and complete the checks in [DEPLOYMENT.md](DEPLOYMENT.md). No paid hosting is authorized or required.
-5. If the optional deployment succeeds, add its verified URL to the report/checklist. Otherwise retain the local-run instructions and optional-deployment status. Keep the report at four pages and recheck it after exporting.
-6. When no further code changes remain, commit your final reviewed changes, then run:
+5. The verified live URL is in the report/checklist. Keep the report at four pages and recheck it after any later edit. Renew the free web app before January 3, 2027 if it is still needed.
+6. The `final` tag identifies the reviewed submission. To inspect that version:
 
 ```bash
-git tag -a final -m "SOEN 287 final submission"
-git push origin main
-git push origin final
+git fetch origin --tags
+git show final --stat
 ```
 
-Verify that the remote `final` tag points to the reviewed submission. If it already exists, check which version was submitted before changing it.
+Preserve the published tag. If later changes are needed, check which version was submitted before changing the frozen submission.
 
 7. Submit the repository URL and PDF report through Moodle by December 3, 2026. Confirm the exact closing time on Moodle.
 8. Open the running local application (or a verified hosted copy) and three supporting slides for the defense. Rehearse a 9-minute run, leaving the rest for questions.
 
 Presentation: https://chatgpt.com/space/page_c1fbe578b32c8191abed7f5ee78492b0
 
-The repository and report are prepared. Personal rehearsal, the final tag, and Moodle submission remain open. Deployment is an optional bonus task.
+The repository, report, `final` tag and optional free deployment are prepared. Personal rehearsal, the defense and Moodle submission remain the student's remaining delivery steps.
