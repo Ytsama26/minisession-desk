@@ -124,7 +124,7 @@ p('My current MVP is limited to one server process and depends on map-provider a
 table(['Final delivery item','Current status'],[
 ('Repository URL',escape(args.repo_url)),
 ('Optional online version',escape(args.live_url)),
-('Code-freeze tag','The repository tag final identifies the reviewed submission. Online hosting is optional.'),
+('Code-freeze tag','Before submission, publish and verify the final tag at the reviewed commit. Online hosting is optional.'),
 ('Presentation / submission','Three slides and a nine-minute guide are prepared. I still need to rehearse, complete the defense and submit through Moodle.')],[112,400])
 p('Course references: CourseProject2026.pdf; SOEN287_Project_Scope.pdf; the proposal and course outline. The TA announcement Final Demo - Additional Information (November 26, 2026) clarifies that deployment is optional for bonus points. Four pages meet both report-length instructions.','ReportSmall')
 p('Technical references: CMM territory list (cmm.qc.ca/a-propos/territoires-et-municipalites/); Photon (github.com/komoot/photon); OSRM HTTP API; PythonAnywhere free-account, Flask, HTTPS and allowlist documentation; Flask Waitress documentation. Full links and operating steps appear in the repository.','ReportSmall')
