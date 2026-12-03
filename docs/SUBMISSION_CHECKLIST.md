@@ -31,7 +31,7 @@ Project: MiniSession Desk. The implementation was checked against the course req
 | Real iterative Git history | Original milestone commits plus actual later fixes | Preserved in the repository |
 | Public GitHub repository and README | https://github.com/Ytsama26/minisession-desk | Published; public read access verified |
 | No secrets/runtime data in repository | .gitignore; package excludes instance, environments and backups | Prepared and checked |
-| Tag/release named final | The tag must identify the reviewed submission commit | **Pending GitHub sign-in and publication** |
+| Tag/release named final | [`final` release](https://github.com/Ytsama26/minisession-desk/releases/tag/final) identifies the reviewed submission commit | Published at code freeze |
 | Online deployment bonus (optional) | https://yedidiat.pythonanywhere.com/ | Free hosting verified December 3; local fallback retained |
 | PDF report with architecture/data/security/AI/limitations/run | submission/Final_Report.pdf, exactly four pages | Repository/live URLs and verification results included |
 | 3–5 AI examples with judgment | Four examples in [AI_LOG.md](../AI_LOG.md) and the report | Included; implementation and user feedback distinguished |
@@ -56,7 +56,7 @@ Project: MiniSession Desk. The implementation was checked against the course req
 3. Keep the published repository up to date and preserve its development history. Set your own Git identity for future changes.
 4. Verify the local booking flow, private dashboard, mobile-width layout and keyboard navigation on the presentation computer. Optional: use the free hosting setup and complete the checks in [DEPLOYMENT.md](DEPLOYMENT.md). No paid hosting is authorized or required.
 5. The verified live URL is in the report/checklist. Keep the report at four pages and recheck it after any later edit. Renew the free web app before January 3, 2027 if it is still needed.
-6. Publish the `final` tag at the reviewed commit once GitHub sign-in is complete. The temporary automation was not installed. After publication, inspect the tag:
+6. The `final` release identifies the reviewed submission. To inspect that version:
 
 ```bash
 git fetch origin --tags
@@ -70,4 +70,4 @@ Verify that the remote tag targets the reviewed commit. Once published, preserve
 
 Presentation: https://chatgpt.com/space/page_c1fbe578b32c8191abed7f5ee78492b0
 
-The repository, report and optional free deployment are prepared. Publishing the `final` tag remains pending. Personal rehearsal, the defense and Moodle submission also remain.
+The repository, report, `final` release and optional free deployment are prepared. Personal rehearsal, the defense and Moodle submission remain.

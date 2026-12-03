@@ -7,7 +7,7 @@ A booking application for independent photographers. Photographers publish sessi
 
 **Live application:** [yedidiat.pythonanywhere.com](https://yedidiat.pythonanywhere.com/). It runs on PythonAnywhere's free Beginner plan. HTTPS, booking/privacy controls, automatic travel pricing and persistence after a web-worker reload were verified on December 3, 2026. Register a photographer account to create your own events; local accounts and bookings are separate from the hosted version.
 
-Repository: [Ytsama26/minisession-desk](https://github.com/Ytsama26/minisession-desk). The TA's November 26 announcement makes deployment optional for bonus points; the local application remains a presentation fallback. The `final` tag still needs to be published after GitHub sign-in is completed. See the [submission checklist](docs/SUBMISSION_CHECKLIST.md). The [AI collaboration log](AI_LOG.md) describes the AI-generated implementation and the requirements and corrections I requested.
+Repository: [Ytsama26/minisession-desk](https://github.com/Ytsama26/minisession-desk). The TA's November 26 announcement makes deployment optional for bonus points; the local application remains a presentation fallback. The reviewed submission is marked by the [`final` release](https://github.com/Ytsama26/minisession-desk/releases/tag/final). See the [submission checklist](docs/SUBMISSION_CHECKLIST.md). The [AI collaboration log](AI_LOG.md) describes the AI-generated implementation and the requirements and corrections I requested.
 
 ## Stack and features
 
@@ -105,7 +105,7 @@ This validates a snapshot and refuses to overwrite existing files. Keep backups 
 
 [Deployment instructions](docs/DEPLOYMENT.md) document the verified free PythonAnywhere setup. Renew the free web app from its Web tab before **January 3, 2027**, then monthly if it is still needed. The local launchers above remain the presentation fallback.
 
-Clone this repository to get the source and its development history. See the [submission checklist](docs/SUBMISSION_CHECKLIST.md) for the pending `final` tag, presentation rehearsal and Moodle submission. Hosting is optional and is not a prerequisite for submission.
+Clone this repository to get the source and its development history. See the [submission checklist](docs/SUBMISSION_CHECKLIST.md) for the `final` version, presentation rehearsal and Moodle submission. Hosting is optional and is not a prerequisite for submission.
 
 ## Troubleshooting
 
