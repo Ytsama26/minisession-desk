@@ -13,4 +13,4 @@ I used ChatGPT/Codex to generate the initial Flask/JSON application and to assis
 
 The AI-assisted checks and their limits are recorded in [VERIFICATION.md](docs/VERIFICATION.md). They include server tests, rendered HTML checks, DOM assertions, and a local HTTP booking flow.
 
-Before my defense, I still need to rehearse the application on my presentation computer and practise explaining and changing the booking, authorization, and travel-pricing code. Online deployment checks are also pending. I will record those results after completing them.
+Before my defense, I still need to rehearse the application on my presentation computer and practise explaining and changing the booking, authorization, and travel-pricing code. I am also considering free online hosting for the optional deployment bonus. I will record completed rehearsal and hosting checks after performing them.

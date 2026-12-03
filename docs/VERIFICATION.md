@@ -57,8 +57,8 @@ Replace the URL placeholders with actual verified URLs. The builder rejects a re
 
 - No successful graphical app/browser, mobile viewport, keyboard-only or screen-reader review is claimed. DOM assertions and HTML checks do not test CSS rendering or native browser validation.
 - The Windows launcher has not been executed on Windows in this workspace. Rehearse on the presentation computer.
-- Docker image build, public deployment, persistent-volume restart behavior and Moodle submission remain pending.
+- Docker image build, optional public deployment and hosted-storage restart checks have not been completed. The TA's November 26 announcement makes deployment optional for bonus points. Moodle submission is a separate required step.
 - The storage tests cover one process. There is no multi-process, scale, comprehensive penetration-test or production-readiness claim.
 - Public map services can be unavailable, incomplete or imprecise. Check matched addresses; never substitute invented distance when demonstrating an outage.
 
-On the actual device, complete the nine-minute flow in FINAL_PRESENTATION.md, test Tab/focus and a narrow viewport, restart and verify persistence, then run the deployed checks in DEPLOYMENT.md. Record the real date, device and results after performing them.
+On the actual device, complete the nine-minute flow in FINAL_PRESENTATION.md, test Tab/focus and a narrow viewport, and restart to verify local persistence. If pursuing the optional deployment bonus, also run the hosted checks in DEPLOYMENT.md. Record the real date, device and results after performing them.

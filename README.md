@@ -5,7 +5,7 @@ SOEN 287, Fall 2026 · Team Groundbreaker · Solo project
 
 A booking application for independent photographers. Photographers publish session days and manage reservations; clients choose an available time, provide private comments and see the price without creating an account. Sessions use a fixed venue or the client's address with automatic road-distance pricing.
 
-The local application is implemented and tested. Repository: [Ytsama26/minisession-desk](https://github.com/Ytsama26/minisession-desk). A persistent live deployment and the `final` freeze tag remain pending. See the [submission checklist](docs/SUBMISSION_CHECKLIST.md). The [AI collaboration log](AI_LOG.md) describes the AI-generated implementation and the requirements and corrections I requested.
+The local application is implemented and tested. Repository: [Ytsama26/minisession-desk](https://github.com/Ytsama26/minisession-desk). The TA's November 26, 2026 announcement makes online deployment optional for bonus points; the local application can be used for the final demonstration. Free hosting is being prepared, and the `final` freeze tag remains pending. See the [submission checklist](docs/SUBMISSION_CHECKLIST.md). The [AI collaboration log](AI_LOG.md) describes the AI-generated implementation and the requirements and corrections I requested.
 
 ## Stack and features
 
@@ -101,9 +101,9 @@ This validates a snapshot and refuses to overwrite existing files. Keep backups 
 
 [Verification results](docs/VERIFICATION.md) record completed checks and their limits. The [presentation guide](docs/FINAL_PRESENTATION.md) contains the nine-minute flow and defense notes. The [four-page report](submission/Final_Report.pdf) includes the architecture, security review and AI collaboration examples.
 
-[Deployment instructions](docs/DEPLOYMENT.md) give host settings and persistent-storage requirements. No deployment has been verified. Static hosting cannot run Flask; Render's free web tier does not preserve the JSON file on restarts. Use persistent storage.
+[Optional deployment instructions](docs/DEPLOYMENT.md) describe a free PythonAnywhere setup and the checks needed before claiming the online version works. No live URL has been verified yet. The local launchers above remain the presentation fallback.
 
-Clone this repository to get the source and its development history. See the [submission checklist](docs/SUBMISSION_CHECKLIST.md) to create `final` at code freeze and complete the Moodle submission after verifying the live application and report.
+Clone this repository to get the source and its development history. See the [submission checklist](docs/SUBMISSION_CHECKLIST.md) to verify the working application and report, create `final` at code freeze, and complete the Moodle submission. Optional hosting is not a prerequisite for submission.
 
 ## Troubleshooting
 

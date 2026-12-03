@@ -1,48 +1,104 @@
-# Deployment instructions
+# Optional free deployment
 
-Prepared December 1, 2026. A live URL has not been supplied or verified. The course scope requires a live application; a local build alone does not satisfy it.
+The TA announcement **Final Demo – Additional Information**, dated **November 26, 2026**, says online deployment is optional and eligible for bonus points. This updates the older scope PDF. The application can be demonstrated locally using `START_WINDOWS.cmd` or `python run.py`.
 
-Use one service instance, one Waitress process, HTTPS at the host proxy and a persistent writable directory. The JSON lock does not coordinate multiple processes. Run `python serve.py` publicly, not the development runner. Retain JSON storage as required by the course.
+The hosting budget is **$0**. No paid resources have been selected. A PythonAnywhere Beginner account is the free option being prepared; no public deployment or working hosted map lookup has been verified yet. Keep the local copy ready for the presentation.
 
-| Setting | Production value |
-| --- | --- |
-| Build command | `pip install -r requirements.txt` |
-| Start command | `python serve.py` |
-| `HOST` | `0.0.0.0` on the managed host |
-| `PORT` | Host-provided value |
-| `SECRET_KEY` | Random secret in the host environment, never source control |
-| `DATA_PATH` | `/var/data/minisession/data.json` on persistent storage |
-| `COOKIE_SECURE` | `1` |
-| `URL_SCHEME` | `https` behind the HTTPS-only host proxy |
-| `TRUSTED_HOSTS` | Exact deployed hostname, no scheme or path; comma-separated if multiple |
-| Health check | `/health` |
-| Replicas / workers | One process, one service instance |
+## PythonAnywhere Beginner account
 
-Generate a secret locally with `python -c "import secrets; print(secrets.token_hex(32))"` and put it only in host secret settings. `.env.example` is a reference; the app does not automatically load it.
+Official information checked December 3, 2026: the free account provides one Python web application, one worker, 512 MiB of persistent file storage, HTTPS on the assigned PythonAnywhere domain, and restricted outbound access. The web application has a one-month expiry; renew it from the dashboard when required to keep it available for grading.
 
-## Render option
+The free outbound allowlist includes `photon.komoot.io` and `router.project-osrm.org`. The app's default `routing.openstreetmap.de` host is not listed, so use the compatible OSRM endpoint below through an environment setting. Live route calculation must still be tested from the hosting account before treating deployment as complete.
 
-Render is a documented option, not a selected or purchased service. Persistent disks require paid compute. Check current pricing before choosing a plan. Free web services lose local file changes on restart/redeploy and are unsuitable for this JSON-backed submission.
+1. Create a **Beginner / $0** account at https://www.pythonanywhere.com/pricing/ .
+2. Open a Bash console. Clone this repository, then create a virtual environment using a Python version also available in the Web tab (Python 3.12 is the locally tested version):
 
-1. Connect a Python web service to https://github.com/Ytsama26/minisession-desk.
-2. Select Python 3.12 and use the build/start commands above. Keep one service instance.
-3. Attach a persistent disk at `/var/data` and set `DATA_PATH` as above.
-4. Set the permanent secret, HTTPS/cookie settings and deployed hostname. Use the platform's `PORT`.
-5. Deploy, verify HTTPS and `/health`, then create a fictional event and booking.
-6. Restart/redeploy. Sign in again and confirm the records remain and the copied public URL uses HTTPS.
-7. Test address lookup from the deployed server; outbound HTTPS to Photon and OSRM must work. Unknown addresses must fail gracefully.
-8. Test a stale duplicate booking, another owner's forbidden access and public privacy. Record the URL and results in the submission checklist/report.
-9. Keep regular private off-host backups. No paid service was provisioned in this audit.
+```bash
+git clone https://github.com/Ytsama26/minisession-desk.git
+cd minisession-desk
+python3.12 -m venv ~/.virtualenvs/minisession-desk
+~/.virtualenvs/minisession-desk/bin/python -m pip install -r requirements.txt
+```
 
-## Portable container
+3. Create private settings outside the repository. Replace `YOUR_USERNAME.pythonanywhere.com` with the exact assigned hostname. Run this Python code in the account's console. It preserves an existing settings file and never prints the secret:
 
-The Dockerfile uses Python 3.12 and a non-root user. Build with `docker build -t minisession-desk .`. Run one container with a persistent volume mounted at `/var/data/minisession`, a secret environment variable and the settings above. Ensure the mounted path is writable by the container user. Expose it through an HTTPS proxy. The image has not been built in this workspace; verify it on the chosen host.
+```python
+import json
+import os
+import secrets
+from pathlib import Path
 
-## Official documentation checked December 1, 2026
+site_hostname = "YOUR_USERNAME.pythonanywhere.com"
+settings_dir = Path.home() / ".config" / "minisession-desk"
+settings_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+settings_path = settings_dir / "environment.json"
+settings = {
+    "SECRET_KEY": secrets.token_hex(32),
+    "DATA_PATH": str(Path.home() / "minisession-data" / "data.json"),
+    "COOKIE_SECURE": "1",
+    "TRUSTED_HOSTS": site_hostname,
+    "PHOTON_URL": "https://photon.komoot.io/api/",
+    "OSRM_URL": "https://router.project-osrm.org/route/v1/driving",
+}
+if settings_path.exists():
+    print("Existing private settings retained.")
+else:
+    descriptor = os.open(settings_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w") as stream:
+        json.dump(settings, stream)
+    print("Private settings created.")
+```
 
-- https://render.com/docs/web-services
-- https://render.com/docs/disks
+4. In **Web → Add a new web app**, use the free assigned domain, **Manual configuration**, and the same Python version as the virtual environment. Set Virtualenv to `/home/YOUR_USERNAME/.virtualenvs/minisession-desk`.
+5. Replace the Web tab's WSGI configuration with the following. PythonAnywhere manages the worker; do not start `run.py` or `serve.py` in a console to publish the app.
+
+```python
+import json
+import os
+import sys
+from pathlib import Path
+
+project = Path.home() / "minisession-desk"
+sys.path.insert(0, str(project))
+settings_path = Path.home() / ".config" / "minisession-desk" / "environment.json"
+with settings_path.open() as stream:
+    settings = json.load(stream)
+for key, value in settings.items():
+    os.environ[key] = str(value)
+
+from app import create_app
+application = create_app()
+```
+
+6. Leave the free plan at **one web worker**. In the Web tab, enable **Force HTTPS**, save, and reload. Keep the default Flask static route, or map only `/static/` to `/home/YOUR_USERNAME/minisession-desk/static`. Never expose the data or settings directories.
+7. Perform the checks below. If free hosting cannot run the full application reliably, use the local version; paid hosting is not needed for the final demo.
+
+## Hosted checks before adding a live URL
+
+- Open the assigned HTTPS URL and `/health`; confirm HTTP redirects to HTTPS.
+- Register a fictional photographer, publish a future event and book from a separate client browser session. Confirm comments stay private and a duplicate booking is rejected.
+- Check another owner's access is refused and a private receipt is not visible in an unrelated browser session.
+- Calculate travel to a complete Greater Montréal address and an outside-region address. Verify the resolved address and fee. A provider failure must show an error rather than guessed distance or free travel.
+- Reload the web application, sign in again and verify the same account, event and booking remain. JSON is stored outside the checkout in `~/minisession-data/data.json`.
+- Check phone-width layout and keyboard navigation. Record actual results and the public URL in the report/checklist only after these checks pass.
+
+Keep private backups outside the repository using `scripts/backup_data.py`. Use one process/one worker: the JSON lock does not coordinate multiple processes. Keep the local project and its private data available for the presentation.
+
+## Other hosts
+
+On a host with persistent writable storage, `python serve.py` runs one Waitress process. Set a permanent environment secret, `COOKIE_SECURE=1`, `URL_SCHEME=https`, the exact `TRUSTED_HOSTS`, and `DATA_PATH` on persistent storage. The host may supply `HOST` and `PORT`. The optional Dockerfile supplies a non-root container but has not been built here.
+
+Render's free web service loses local-file changes on restart, redeploy and idle shutdown; a persistent disk requires paid compute. It is therefore not the chosen free option for this JSON application. No paid upgrade is required or selected.
+
+## Official references
+
+- https://www.pythonanywhere.com/pricing/
+- https://help.pythonanywhere.com/pages/FreeAccountsFeatures/
+- https://help.pythonanywhere.com/pages/DiskQuota/
+- https://help.pythonanywhere.com/pages/Flask/
+- https://help.pythonanywhere.com/pages/EnvironmentVariables/
+- https://help.pythonanywhere.com/pages/HTTPSSetup/
+- https://help.pythonanywhere.com/pages/ForcingHTTPS/
+- https://www.pythonanywhere.com/whitelist/
 - https://render.com/docs/free
 - https://flask.palletsprojects.com/en/stable/deploying/waitress/
-
-These instructions prepare deployment; they are not evidence that a public site exists.

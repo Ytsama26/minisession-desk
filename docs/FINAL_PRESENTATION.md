@@ -4,6 +4,8 @@ Target: **9 minutes**, leaving the remaining session for questions. The course a
 
 ## Before the session
 
+The TA's November 26, 2026 announcement confirms that online deployment is optional for bonus points. Demonstrating the running local application is sufficient for the deployment aspect; code questions remain required. Keep the local copy ready even if a free hosted copy is available.
+
 Start the app and check it on the actual presentation computer. Use two separate browser sessions: owner in a normal window, client in incognito. Create an event at a future date and keep two client tabs on its public form. Prepare a second owner for the ownership demonstration. Use fictional data. Keep source files open in an editor. If mobile routing is unavailable, demonstrate its clear failure state and use fixed-venue booking for the main working flow; do not invent a route result.
 
 ## Nine-minute sequence

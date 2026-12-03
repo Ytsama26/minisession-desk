@@ -5,7 +5,8 @@ Project: MiniSession Desk. The implementation was checked against the course req
 ## Documents reviewed
 
 - **CourseProject2026.pdf**: final implementation, repository, report, AI-log and defense requirements.
-- **SOEN287_Project_Scope.pdf**: one-person-company MVP scope, public repository and live deployment requirement.
+- **SOEN287_Project_Scope.pdf**: one-person-company MVP scope and public repository. Its original mandatory-deployment wording is updated by the later TA announcement below.
+- **Final Demo – Additional Information**, Saebyeok Chu, November 26, 2026: deployment is optional and eligible for bonus points; questions will assess understanding of the project's code. This later guidance governs the deployment status in this checklist.
 - **MiniSession_Desk_Proposal_Groundbreaker.pdf**, updated September 25: the selected product and promised features.
 - **SOEN287OutlineFall2026(1).pdf**: course context and project weighting/schedule.
 - **Project_Proposal_Stage_Guide.pdf** and **Instructions for submission.docx**: proposal-stage instructions. Their anonymous proposal/pitch formatting does not replace final-report requirements.
@@ -16,7 +17,7 @@ Project: MiniSession Desk. The implementation was checked against the course req
 
 | Requirement | Evidence in this build | Status |
 | --- | --- | --- |
-| Useful public application | Home, published session pages, guest booking and private receipts | Implemented; live host pending |
+| Useful public-facing application | Home, published session pages, guest booking and private receipts | Implemented; can be demonstrated locally |
 | Account registration/login, hashed passwords | Auth routes; Werkzeug scrypt; security tests | Implemented |
 | Authenticated CRUD with owner isolation | Event CRUD, empty-slot CRUD, booking edit/cancel; ownership tests | Implemented |
 | Meaningful JavaScript DOM feature | Schedule preview, time filter, address/price updates | Implemented; DOM checks passed |
@@ -31,8 +32,8 @@ Project: MiniSession Desk. The implementation was checked against the course req
 | Public GitHub repository and README | https://github.com/Ytsama26/minisession-desk | Published; public read access verified |
 | No secrets/runtime data in repository | .gitignore; package excludes instance, environments and backups | Prepared and checked |
 | Tag/release named final | Must target the reviewed code freeze | **Pending** |
-| Live deployment | Waitress, environment reference, Dockerfile, deployment guide | **Pending; no live URL verified** |
-| PDF report with architecture/data/security/AI/limitations/run | submission/Final_Report.pdf, exactly four pages | Repository URL included; deployment status must be updated after completion |
+| Online deployment bonus (optional) | Free PythonAnywhere setup in the deployment guide | Not yet deployed; local demonstration remains valid |
+| PDF report with architecture/data/security/AI/limitations/run | submission/Final_Report.pdf, exactly four pages | Repository URL and optional-deployment clarification included |
 | 3–5 AI examples with judgment | Four examples in [AI_LOG.md](../AI_LOG.md) and the report | Included; implementation and user feedback distinguished |
 | 2–3 supporting slides | Three-slide editable presentation linked below | Prepared |
 | 8–10 minute working-app presentation | Nine-minute script, edge case, security measure, code anchors | Prepared; personal rehearsal pending |
@@ -53,8 +54,8 @@ Project: MiniSession Desk. The implementation was checked against the course req
 1. Use the latest project copy; reconcile any newer local work before freezing.
 2. Review the implementation, rehearse the walkthrough, and record the completed review in [AI_LOG.md](../AI_LOG.md). Confirm the README name and section.
 3. Keep the published repository up to date and preserve its development history. Set your own Git identity for future changes.
-4. Deploy using persistent JSON storage and HTTPS. Complete the restart/persistence, privacy, concurrency and mapping checks in [DEPLOYMENT.md](DEPLOYMENT.md).
-5. Update the report/checklist with the verified live URL, without increasing the report beyond four pages. The repository URL is already included. Recheck the report after exporting.
+4. Verify the local booking flow, private dashboard, mobile-width layout and keyboard navigation on the presentation computer. Optional: use the free hosting setup and complete the checks in [DEPLOYMENT.md](DEPLOYMENT.md). No paid hosting is authorized or required.
+5. If the optional deployment succeeds, add its verified URL to the report/checklist. Otherwise retain the local-run instructions and optional-deployment status. Keep the report at four pages and recheck it after exporting.
 6. When no further code changes remain, commit your final reviewed changes, then run:
 
 ```bash
@@ -66,8 +67,8 @@ git push origin final
 Verify that the remote `final` tag points to the reviewed submission. If it already exists, check which version was submitted before changing it.
 
 7. Submit the repository URL and PDF report through Moodle by December 3, 2026. Confirm the exact closing time on Moodle.
-8. Open the live app and three supporting slides for the defense. Rehearse a 9-minute run, leaving the rest for questions.
+8. Open the running local application (or a verified hosted copy) and three supporting slides for the defense. Rehearse a 9-minute run, leaving the rest for questions.
 
 Presentation: https://chatgpt.com/space/page_c1fbe578b32c8191abed7f5ee78492b0
 
-The repository and report are prepared. Deployment, personal rehearsal, the final tag, and Moodle submission remain open.
+The repository and report are prepared. Personal rehearsal, the final tag, and Moodle submission remain open. Deployment is an optional bonus task.
