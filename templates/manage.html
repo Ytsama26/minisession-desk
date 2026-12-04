@@ -28,6 +28,8 @@
     <div class="client-detail">
       <span class="tag {{ 'draft' if booking.get('status', 'confirmed') != 'confirmed' else '' }}">{{ booking.get('status', 'confirmed')|booking_status }}</span>
       <h3>{{ booking.name }}</h3><p>{{ booking.email }}</p>
+      {% set mail_status = email_state(booking) %}
+      <p class="quiet">Booking email: {{ {'sent': 'sent to the client', 'sending': 'delivery not yet confirmed', 'failed': 'delivery could not be confirmed', 'not_configured': 'your sender account is not connected', 'not_sent': 'current details have not been emailed'}.get(mail_status, 'not sent') }}.</p>
       <p><strong>{{ booking.price_cents|money }} CAD{{ ' estimate' if booking.get('status', 'confirmed') != 'confirmed' else '' }}</strong>{% if mobile %} · session {{ booking.base_price_cents|money }} + travel {{ booking.travel_fee_cents|money }}{% endif %}</p>
       {% if mobile %}<p class="preserve-lines">{{ booking.session_location }}</p><p>{{ booking.municipality }}{% if not booking.in_free_area %} · {{ booking.distance_tenths|km }} km one way{% else %} · travel included{% endif %}</p>{% endif %}
       {% if booking.get('comments') %}<div class="client-notes"><strong>Additional information</strong><p class="preserve-lines">{{ booking.comments }}</p></div>{% endif %}
@@ -35,6 +37,9 @@
     </div>
     <div class="booking-actions">
       <a class="button outline small" href="{{ url_for('edit_booking', booking_id=booking.id) }}">Edit booking</a>
+      <form method="post" action="{{ url_for('resend_booking_email', booking_id=booking.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="button outline small">{{ 'Resend booking email' if mail_status == 'sent' else 'Send booking email' }}</button>
+      </form>
       {% if mobile and booking.get('status') != 'confirmed' %}<a class="button outline small" href="{{ url_for('review_booking', booking_id=booking.id) }}">Review location</a>{% endif %}
       <form method="post" action="{{ url_for('cancel_booking', booking_id=booking.id) }}" data-confirm="Cancel this reservation and reopen the slot?">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="text-button danger">Cancel booking</button>

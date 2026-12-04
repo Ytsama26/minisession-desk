@@ -9,9 +9,17 @@
   <h1>{{ 'You’re booked, ' if status == 'confirmed' else 'Your slot is reserved, ' }}{{ booking.name }}.</h1>
   <p class="lede">{{ event.title }}</p>
   {% if status == 'pending_review' %}
-  <div class="notice info">The photographer is reviewing your location, travel distance and available travel time. Your slot is held. Refresh this page to check the result; no automatic email is sent.</div>
+  <div class="notice info">The photographer is reviewing your location, travel distance and available travel time. Your slot is held. Refresh this page to check the result.</div>
   {% elif status == 'awaiting_client' %}
   <div class="notice info">The photographer updated your travel quote or session address. Review the details below, then accept the quote or decline to release your slot. Your session is not confirmed until you accept.</div>
+  {% endif %}
+  {% set mail_status = email_state(booking) %}
+  {% if mail_status == 'sent' %}
+  <div class="notice success">A booking email was sent to {{ booking.email }} from your photographer. Check your spam folder if it has not arrived.</div>
+  {% elif mail_status == 'sending' %}
+  <div class="notice info">Your booking is saved. Email delivery has not yet been confirmed. Refresh this page to check, or contact your photographer.</div>
+  {% else %}
+  <div class="notice info">Your booking is saved, but an email could not be sent or delivery could not be confirmed. Keep this page and contact your photographer if you need an emailed copy.</div>
   {% endif %}
   <dl class="event-facts">
     <div><dt>Date</dt><dd>{{ event.date|friendly_date }}</dd></div>

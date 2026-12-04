@@ -48,7 +48,7 @@ Start the app and check it on the actual presentation computer. Use two separate
 
 **What happens on a corrupt file or map outage?** A handled error. Existing storage is not reset and the app does not invent free travel.
 
-**What remains limited?** One process, provider availability/accuracy, manual feasibility review, no emails/payments/reset flow, no rate limiting, session-bound receipts and pending reservations with no automatic expiry. Deployment and graphical rehearsal must be described truthfully.
+**What remains limited?** One process, provider availability/accuracy, manual feasibility review, no payments/reset flow, no general rate limiting, session-bound receipts and pending reservations with no automatic expiry. The published `final` release has no email sender. The subsequent email enhancement requires the photographer's authorized sender account; check a real inbox before claiming delivery works. Deployment and graphical rehearsal must be described truthfully.
 
 ## Practice one small live change
 

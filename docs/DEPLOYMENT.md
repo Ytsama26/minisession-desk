@@ -86,6 +86,30 @@ application = create_app()
 
 Keep private backups outside the repository using `scripts/backup_data.py`. Use one process/one worker: the JSON lock does not coordinate multiple processes. Keep the local project and its private data available for the presentation.
 
+## Booking confirmation emails
+
+This feature was added after the frozen `final` release. PythonAnywhere's free host can reach Gmail SMTP: an encrypted connection to `smtp.gmail.com:587` was verified on December 3, 2026. No paid email service is required. Gmail account limits and spam filtering still apply.
+
+Each sender must authorize the **same email address registered on their photographer account**. The app never substitutes a different photographer's credentials or spoofs the `From` address. The free-host setup below supports Gmail and Google-hosted mail with app passwords; other providers may require a different supported integration. An invented `.test` address cannot send real email.
+
+1. In the photographer's Google account, enable two-step verification and create an app password named **MiniSession Desk** at https://myaccount.google.com/apppasswords . Some managed/protected accounts do not offer app passwords. Never put the app password in chat, source code, booking data or a shell command.
+2. In the PythonAnywhere Bash console, run:
+
+```bash
+cd ~/minisession-desk
+~/.virtualenvs/minisession-desk/bin/python scripts/configure_email.py
+```
+
+3. Enter the photographer's registered email. Paste their Google app password at the hidden prompt and press Enter. The script verifies Gmail authentication without sending mail. It preserves existing private settings and saves sender credentials in `~/.config/minisession-desk/smtp-accounts.json` with permissions `600`; the directory is `700`. `environment.json` stores only that file path and SMTP host/port. Repeat for any other authorized photographer.
+4. Reload the application from PythonAnywhere's **Web** tab. The photographer dashboard should show the configured sender address.
+5. Make a test booking using an email address you control. Confirm the receipt reports an email sent, then check the inbox/spam folder and the message's actual `From` and `Reply-To` addresses. A client-location request should say review is pending; the final confirmation follows approval. Old bookings are not emailed in bulk; use **Send booking email** for a specific booking if needed.
+
+The application saves the booking before SMTP and performs network calls outside the JSON lock. Delivery failures preserve the reservation and show a warning. Only the owning photographer can resend, with CSRF protection and a short cooldown. SMTP acceptance means the provider accepted the message, not proof that the client read or received it. If a send times out, check the inbox before resending to avoid duplicates. Existing receipt authorization stays session-bound: emails contain the details, not unrestricted receipt links.
+
+The JSON data has no mail passwords. Tests disable environment-based SMTP configuration and use a fake transport. Revoking the Google app password stops future sends; changing the Google account password can also revoke it. Configure a replacement privately and reload when needed. There is no cancellation/contact-edit email or automatic retry queue in this version.
+
+References: [PythonAnywhere SMTP guidance](https://help.pythonanywhere.com/pages/SMTPForFreeUsers/), [Google app-password guidance](https://support.google.com/mail/answer/185833?hl=en).
+
 ## Other hosts
 
 On a host with persistent writable storage, `python serve.py` runs one Waitress process. Set a permanent environment secret, `COOKIE_SECURE=1`, `URL_SCHEME=https`, the exact `TRUSTED_HOSTS`, and `DATA_PATH` on persistent storage. The host may supply `HOST` and `PORT`. The optional Dockerfile supplies a non-root container but has not been built here.

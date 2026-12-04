@@ -14,3 +14,7 @@ I used ChatGPT/Codex to generate the initial Flask/JSON application and to assis
 The AI-assisted checks and their limits are recorded in [VERIFICATION.md](docs/VERIFICATION.md). They include server tests, rendered HTML checks, DOM assertions, a local HTTP booking flow, and December 3 checks of the free hosted application, including automatic pricing and persistence after a restart. AI also configured the free deployment after I created the hosting account.
 
 Before my defense, I still need to rehearse the application on my presentation computer and practise explaining and changing the booking, authorization, and travel-pricing code. Free hosting is available for the optional deployment bonus. I will record my own rehearsal results after completing them.
+
+## Follow-up: booking email
+
+After the `final` release was published, I asked for confirmations to be emailed to clients and clarified that they should come from the photographer's email. AI assisted with the SMTP implementation, private sender setup script, booking/review notifications, delivery-status messages, owner-only resending and automated tests. The original application did not have an email sender. A real photographer email and provider authorization are required before claiming live delivery; a fictional test address is insufficient. The frozen release/report describe the earlier version.

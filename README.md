@@ -56,7 +56,11 @@ The free area is the **82 CMM municipalities**, identified from the resolved Qu√
 
 Quotes are signed, expire after 15 minutes and are bound to the exact address, pricing policy, event/reservation and browser session. Python verifies them and ignores submitted distance/total fields. Existing reservations retain their original price and location terms after event edits.
 
-Fixed bookings confirm immediately. Mobile bookings reserve the slot as `pending_review`. The photographer recalculates/checks the address and travel feasibility. An unchanged address and total confirm the request; changes become `awaiting_client`. The client refreshes the original receipt and accepts or declines. Declining releases the slot; quote revisions reject stale approval. No payments or emails occur.
+Fixed bookings confirm immediately. Mobile bookings reserve the slot as `pending_review`. The photographer recalculates/checks the address and travel feasibility. An unchanged address and total confirm the request; changes become `awaiting_client`. The client refreshes the original receipt and accepts or declines. Declining releases the slot; quote revisions reject stale approval. No payments occur.
+
+When the photographer's email account is connected, the app sends booking details from that exact address after saving the reservation, and sends updates after review or client approval. Pending requests are explicitly labelled as pending. Failures leave the booking intact and show an email warning; the owner can resend from Manage. Connect each sender privately using [the email setup instructions](docs/DEPLOYMENT.md#booking-confirmation-emails). A test address such as `alex@power.test` cannot send real mail. SMTP acceptance does not guarantee inbox delivery.
+
+Email is a follow-up enhancement after the published `final` release. That release and its report remain the frozen submission snapshot; the current branch includes the later email implementation.
 
 Gaps prevent overlapping reservations but do not optimize driving time between different venues. The photographer checks that during review. Pending requests hold their slots until resolved or cancelled.
 
@@ -69,6 +73,7 @@ Gaps prevent overlapping reservations but do not optimize driving time between d
 | `scheduling.py` | Cross-event conflicts and safe empty-slot changes |
 | `storage.py`, `data_integrity.py` | JSON transactions, atomic replacement and record/relation checks |
 | `routing.py`, `travel.py` | Map providers, free service area and integer-cent pricing |
+| `mailer.py`, `notifications.py` | Authorized photographer SMTP delivery and persisted booking email status |
 | `templates/`, `static/` | Escaped HTML, responsive styling and DOM interactions |
 | `tests/`, `scripts/` | Regression checks, HTML validation and private backups |
 | `docs/` | Deployment instructions, verification results, submission checklist and presentation guide |
@@ -82,7 +87,7 @@ Passwords use scrypt hashes. Every POST needs a session CSRF token. Login replac
 
 A single-process lock covers availability checks and writes. Data is saved through fsync and atomic replacement. **One Waitress process/one service instance** must use persistent storage. Multiple workers/replicas sharing the file are unsupported. Invalid storage produces 503 without resetting records.
 
-Limits: no password reset, email verification, rate limiting, customer accounts, account-deletion UI, outbound email, payments, calendar sync or automatic retention. Losing the receipt cookie requires contacting the photographer. Map data and public provider availability have limits; matched-address confirmation and owner review remain necessary. Addresses/coordinates go to map providers; names/emails/comments do not. See `/privacy`.
+Limits: no password reset, email verification, general request rate limiting, customer accounts, account-deletion UI, payments, calendar sync or automatic retention. Email requires an authorized sender and runs synchronously with finite SMTP timeouts. There is no background retry, bounce tracking, cancellation email or inbox-delivery guarantee; manual resends have a cooldown. Losing the receipt cookie requires contacting the photographer. Map data and public provider availability have limits; matched-address confirmation and owner review remain necessary. Addresses/coordinates go to map providers; names/emails/comments do not. Booking email details go to the configured email provider. See `/privacy`.
 
 ## Upgrade and backups
 

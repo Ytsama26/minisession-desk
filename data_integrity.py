@@ -77,6 +77,18 @@ def validate_data(data):
             text(booking, key, optional=True)
         for key in ("base_price_cents", "travel_fee_cents", "quote_revision"):
             number(booking, key, optional=True)
+        if "email_notice" in booking:
+            notice = booking["email_notice"]
+            require(isinstance(notice, dict))
+            require(notice.get("state") in ("sending", "sent", "failed", "not_configured"))
+            require(notice.get("booking_status") in ("confirmed", "pending_review", "awaiting_client"))
+            for key in ("attempt_id", "recipient", "attempted_at"):
+                text(notice, key)
+            number(notice, "revision")
+            for key in ("attempted_at", "updated_at"):
+                if key in notice:
+                    text(notice, key)
+                    require(datetime.fromisoformat(notice[key]).utcoffset() is not None)
         if booking.get("location_mode") == "client":
             for key in ("travel_origin", "municipality", "session_location"):
                 text(booking, key)

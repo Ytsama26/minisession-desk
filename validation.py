@@ -2,6 +2,8 @@
 import re
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
+from email.headerregistry import Address
+from email.errors import HeaderParseError
 from zoneinfo import ZoneInfo
 
 EVENT_ZONE = ZoneInfo("America/Toronto")
@@ -23,7 +25,13 @@ def text_field(form, key, label, maximum=120):
 
 def email_field(form):
     value = text_field(form, "email", "Email", 254).lower()
-    if not EMAIL_PATTERN.fullmatch(value):
+    try:
+        address = Address(addr_spec=value)
+        valid = (value.isascii() and EMAIL_PATTERN.fullmatch(value)
+                 and address.addr_spec == value and bool(address.username))
+    except (ValueError, HeaderParseError):
+        valid = False
+    if not valid:
         raise ValidationError("Enter a valid email address, such as name@example.com.")
     return value
 

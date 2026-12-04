@@ -35,6 +35,15 @@ Live URL: **https://yedidiat.pythonanywhere.com/**. PythonAnywhere Beginner plan
 
 The route check used public municipal addresses: 275 Rue Notre-Dame Est, Montréal, and 1325 Place de l'Hôtel-de-Ville, Trois-Rivières. Photon supplied resolved addresses; the hosted OSRM endpoint was `router.project-osrm.org`. Distances are observed results, not guarantees for other addresses. Temporary verification events and bookings were removed after testing.
 
+## Booking email follow-up: December 3, 2026
+
+This enhancement follows the frozen `final` release; the earlier report and release remain unchanged.
+
+- **135 server tests passed**, including 21 new email cases with a fake SMTP transport. These verify the actual sender/recipient and reply address, TLS before authentication, saved bookings before sending, no JSON lock during SMTP, pending/revised/confirmed messages, recipient validation, failure handling, owner/CSRF checks, resend cooldowns and duplicate suppression. No real client mail was sent by automated tests.
+- **22 rendered HTML states passed** with zero reported issues. The unchanged JavaScript's **45 DOM assertions passed** using the existing local test dependency installation.
+- On the free PythonAnywhere account, a real connection to Gmail on port 587 completed TLS successfully. This was a connection-only check: no password or message was sent.
+- Live authenticated delivery still requires the photographer to authorize a real mailbox. The selected test is from the photographer's own Gmail account to the user's own Hotmail mailbox. Do not treat these automated checks or an SMTP connection as proof of inbox delivery.
+
 ## Repeatable checks
 
 Run these commands from the repository root with the project's virtual-environment Python:

@@ -48,7 +48,7 @@
       </fieldset>
       <p id="filter-message" class="quiet" aria-live="polite"></p>
       <div class="field"><label for="client-name">Your name</label><input id="client-name" name="name" autocomplete="name" maxlength="80" required value="{{ request.form.get('name', '') }}"></div>
-      <div class="field"><label for="client-email">Email address</label><input id="client-email" name="email" type="email" autocomplete="email" maxlength="254" required value="{{ request.form.get('email', '') }}"><small>Shared with your photographer. No automatic email is sent.</small></div>
+      <div class="field"><label for="client-email">Email address</label><input id="client-email" name="email" type="email" autocomplete="email" maxlength="254" required value="{{ request.form.get('email', '') }}"><small>{{ 'Your photographer will email your booking details and status updates here.' if email_ready else 'Shared with your photographer. Automatic email is not connected yet; keep your booking receipt.' }}</small></div>
       {% if mobile %}
       <div class="field"><label for="client-address">Session address or venue</label><textarea id="client-address" name="client_address" autocomplete="street-address" rows="2" maxlength="240" required placeholder="Street number, street, municipality, province and postal code">{{ request.form.get('client_address', '') }}</textarea><small>Include the complete address. Address and routing services are used to calculate travel; see Privacy information.</small></div>
       {% set values = request.form %}
