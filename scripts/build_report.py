@@ -1,4 +1,4 @@
-"""Build the four-page final report. Optional verified repo/live URLs can be supplied."""
+"""Build the four-page final report with the repository and deployed application URLs."""
 import argparse
 from html import escape
 from pathlib import Path
@@ -75,9 +75,10 @@ h('2. Locations, pricing and confirmation')
 p('I requested flexible venues for photographers who attend client events. Clients enter a complete address, never kilometres. Photon resolves the address and OSRM calculates road distance from the photographer\'s Greater Montréal starting address. The client confirms the matched address; failed or ambiguous lookups produce an error instead of a guessed fee.')
 p('The free area is the 82 CMM municipalities, identified from the resolved Québec municipality. Outside it, the full road distance from the starting address is billable, rounded to 0.1 km. At $0.75/km, a 120.0 km one-way trip adds $90 to a $75 session. Rates and one-way/round-trip policy are configurable; prices use integer cents and half-up rounding.')
 p('Fixed bookings confirm immediately. Mobile requests hold the time pending photographer review. Changed address or price terms require client approval; declining releases the slot. When the photographer has connected a sender, booking and review emails use that address. The booking is saved before sending, so an email failure does not lose the reservation. Payments and calendar sync are outside the MVP.')
-h('3. Running the application')
-p('Extract the source ZIP and double-click <b>START_WINDOWS.cmd</b>, or create a Python virtual environment, install <b>requirements.txt</b> and run <b>python run.py</b>. Open <b>http://127.0.0.1:5000</b>. Register a photographer, create a future event and use a separate browser session for the client. There are no default credentials. The local runner has debug off and saves a private session key under the ignored instance directory.')
-p('The free hosted version is <b>'+escape(args.live_url)+'</b>. It uses HTTPS, one WSGI worker and persistent JSON outside the checkout. Local and hosted records are separate. Gmail sending requires each photographer\'s app password and mailbox verification through <b>Connect your email</b>. Google account sign-in is implemented and tested locally but remains hidden on the host until a Google client ID is configured. Email/password login works independently.','ReportSmall')
+h('3. Deployment and local setup')
+p('My application is deployed on PythonAnywhere and is accessible at <b><link href="'+escape(args.live_url, quote=True)+'">'+escape(args.live_url)+'</link></b>. The hosted application uses HTTPS, one WSGI worker and persistent JSON stored outside the checkout. Photographers can register, sign in and manage sessions through the website.')
+p('For a local run, extract the source ZIP and double-click <b>START_WINDOWS.cmd</b>, or create a Python virtual environment, install <b>requirements.txt</b> and run <b>python run.py</b>. Open <b>http://127.0.0.1:5000</b>. Register a photographer and create a future event; use a separate browser session for the client. There are no default credentials. Local and hosted records are separate.')
+p('My source code is available at <b><link href="'+escape(args.repo_url, quote=True)+'">'+escape(args.repo_url)+'</link></b>. The local runner has debug off and saves a private session key under the ignored instance directory.')
 
 page('Architecture and data')
 h('4. Request and storage boundaries')
@@ -94,7 +95,7 @@ p('UUIDs identify records; money is cents and distance is tenths of kilometres. 
 h('6. Availability and time correctness')
 p('Within one locked transaction, the server reloads data, checks publication and future time, rejects a reserved slot and checks other bookings for the same photographer across all events. Gaps and pending mobile holds count as occupied time; different photographers remain independent. Exact adjacent gap boundaries are allowed.')
 p('An RLock covers the check-and-write operation. Saving fsyncs a temporary file and replaces the old file atomically. This protects one process only. Invalid storage returns a handled 503 instead of silently resetting records. Backups validate the snapshot and refuse to overwrite an existing backup.')
-p('Input and display use America/Toronto; storage uses UTC. Invalid, ambiguous and nonexistent daylight-saving times are rejected. Booked slots cannot be moved or removed until the reservation is cancelled.','ReportSmall')
+p('Input and display use America/Toronto; storage uses UTC. Invalid, ambiguous and nonexistent daylight-saving times are rejected. Booked slots cannot be moved or removed until the reservation is cancelled.')
 
 page('Security and verification')
 h('7. Security self-review')
@@ -105,30 +106,24 @@ table(['Threat / boundary','Control and practical limit'],[
 ('CSRF and XSS','State-changing forms require a session CSRF token. Jinja escapes user text; DOM updates use textContent. CSP blocks inline scripts. Configured Google login permits only its required provider origins. Microsoft OAuth has separate state and browser-binding checks.'),
 ('Forged prices','Signed quotes expire after 15 minutes and bind the exact address, policy, event/reservation and browser. The server recalculates cents and rejects modified, expired or stale approvals.'),
 ('Mail and privacy','Private receipts require the creating browser session. Sender authorization is separate from website registration. Credentials are encrypted outside source/data; SMTP requires TLS. Connection codes expire and have attempt limits. Failed sends preserve bookings.')],[112,400])
-h('8. Verification and its limits')
+h('8. Verification')
 table(['Check','Observed result'],[
 ('Server regressions','201 tests passed: booking races, owner isolation, validation/DST, JSON integrity, travel quotes, email connection/delivery behavior and Google token/account-linking checks. Provider calls are replaced in automated tests.'),
 ('HTML and JavaScript','29 rendered states: zero reported HTML errors. 52 DOM assertions passed against five rendered states, including stale address responses and the Google credential POST form.'),
 ('Hosted checks','Earlier HTTPS, booking/privacy, mapping and restart checks passed. A real Gmail confirmation reached the test client inbox. The latest deployment preserved booking data and private configuration; Google client registration is still pending.')],[112,400])
-p('Verification is AI-assisted and described in docs/VERIFICATION.md. Automated tests do not prove live OAuth consent, future email delivery, accessibility or production load. The sender was disconnected at the latest hosted check; reconnect and test before demonstrating email. Windows, full phone-width/keyboard and screen-reader rehearsal remain separate checks.','ReportSmall')
 
-page('AI collaboration and next steps')
+page('AI use and final status')
 h('9. Four representative AI examples')
-p('I used ChatGPT/Codex during implementation, debugging, testing and documentation. These shortened prompts focus on corrections I requested, not every interaction. I provided the feedback; the code revisions were AI-assisted. AI_LOG.md records the same examples in more detail.')
-table(['My prompt','AI output, requested correction and reason'],[
-('Add comments and flexible venues','AI added private comments, client addresses and travel-price controls. The earlier fixed-venue form missed instructions and did not fit client events, so I requested those changes.'),
-('Calculate distance from the address','The first travel version asked clients for kilometres. I rejected that field: clients should not measure the trip or determine the charge. AI-assisted revisions use Photon/OSRM and server-verified quotes; failed lookups do not invent a fee.'),
-('Email the client from the photographer','AI added sending and setup instructions. A receipt page alone was incomplete and a fictional sender could not send. I specified real test accounts and completed private authorization. Bookings now survive send failures; an assisted inbox check verified one delivery.'),
-('Google login; remove inactive options','AI added conditional provider controls and Google identity verification. I clarified that account login differs from Gmail sending and asked to remove nonworking choices. Google stays hidden without a client ID; linking an existing account requires its password.')],[112,400])
-h('10. Limitations and future work')
-p('The MVP uses one server process and depends on map-provider availability and accuracy. The photographer checks travel feasibility; pending requests have no automatic expiry. Receipts depend on the client browser session. There is no payment flow, password reset, general request throttling, automatic retry queue or cancellation email.')
-p('For a future version, I would prioritize account recovery, broader device/accessibility testing, retention controls and an email retry queue. Google sign-in needs operator registration and a real consent-flow test. Microsoft mail is inactive on the host, and unsupported provider options are hidden. These optional integrations are not required to demonstrate the working password-login and booking workflow.')
-table(['Delivery item','Location / action'],[
-('Source and reviewed version',escape(args.repo_url)+'<br/>Use the final tag for the code-freeze snapshot.'),
-('Application and slides',escape(args.live_url)+'<br/>Three-slide deck and both 5-minute and 9-minute plans are linked in docs/FINAL_PRESENTATION.md.'),
-('Student submission','Upload this PDF and the repository URL in the Moodle final-project activity. Confirm the deadline there, verify the submitted files and retain the submission receipt. Rehearse the code defense yourself.')],[112,400])
-p('Course sources: CourseProject2026.pdf (Sections 2, 4, 6-7), SOEN287_Project_Scope.pdf, MiniSession_Desk_Proposal_Groundbreaker.pdf, and the TA\'s November 26 deployment announcement. Four pages satisfy both report-length instructions.','ReportSmall')
-p('Technical references: README.md and the deployment, email and Google setup guides link the official mapping, Flask, hosting and identity-provider documentation.','ReportSmall')
+p('I used ChatGPT/Codex during implementation, debugging, testing and documentation. I selected four examples of feedback I gave and the AI-assisted revisions that followed. My prompts are shortened below; I describe the same examples in AI_LOG.md.')
+table(['My prompt','What AI produced','My correction and reason'],[
+('Add comments and flexible venues.','Private booking comments, client addresses and travel-price controls.','I requested these changes because the earlier fixed-venue form left out client instructions and did not fit photographers who travel to events.'),
+('Calculate distance from the address.','Address lookup, road routing and an updated price estimate.','I rejected the manual kilometre field because clients should not measure the trip or determine the charge. I requested automatic calculation; the revision uses Photon/OSRM and server-verified quotes instead of trusting a client-supplied fee.'),
+('Email the client from the photographer.','Email sending and sender-setup instructions.','I pointed out that a receipt page was not enough. I supplied real test accounts and completed private sender authorization. An assisted inbox check confirmed delivery; the revised flow also preserves bookings if sending fails.'),
+('Use Google login and remove inactive options.','Google identity verification and conditional provider controls.','I clarified that signing in to the site is different from connecting Gmail to send mail. I asked to remove nonworking choices. Google stays hidden without a client ID, and existing accounts require their password before linking.')],[108,128,276])
+h('10. Final status, limitations and future work')
+p('My application is deployed on PythonAnywhere. My current version supports photographer registration, password login, session management and client bookings online. I have kept local setup available as an alternative. My Gmail confirmation feature requires each photographer to connect and verify a sender; Google sign-in remains hidden until a website client ID is configured.')
+p('My MVP uses one server process and depends on map-provider availability and accuracy. I still rely on photographer review for travel feasibility. Pending requests have no automatic expiry, and private receipts depend on the client browser session. My current scope excludes payments, password reset, general request throttling, an email retry queue and cancellation emails.')
+p('For a future version, I would prioritize account recovery, device and accessibility testing, retention controls and an email retry queue. I would also complete Google provider setup and a real sign-in check before making that option available. I treat the automated results as evidence for the covered cases, not as proof of production load or accessibility.')
 
 out=ROOT/'submission'/'Final_Report.pdf';out.parent.mkdir(exist_ok=True)
 def decorate(canvas, doc):
