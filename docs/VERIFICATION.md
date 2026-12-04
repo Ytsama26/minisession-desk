@@ -41,8 +41,8 @@ This enhancement follows the frozen `final` release; the earlier report and rele
 
 - **135 server tests passed**, including 21 new email cases with a fake SMTP transport. These verify the actual sender/recipient and reply address, TLS before authentication, saved bookings before sending, no JSON lock during SMTP, pending/revised/confirmed messages, recipient validation, failure handling, owner/CSRF checks, resend cooldowns and duplicate suppression. No real client mail was sent by automated tests.
 - **22 rendered HTML states passed** with zero reported issues. The unchanged JavaScript's **45 DOM assertions passed** using the existing local test dependency installation.
-- On the free PythonAnywhere account, a real connection to Gmail on port 587 completed TLS successfully. This was a connection-only check: no password or message was sent.
-- Live authenticated delivery still requires the photographer to authorize a real mailbox. The selected test is from the photographer's own Gmail account to the user's own Hotmail mailbox. Do not treat these automated checks or an SMTP connection as proof of inbox delivery.
+- Live SMTP authentication over TLS succeeded after private sender authorization. The settings were saved outside the repository and activated by a web-worker reload.
+- A booking submitted through the live public form generated a confirmation, and the receipt reported a successful send. The received message was independently located in the destination mailbox. Its sender, recipient, booking reference, session, date, Montréal time, location, CAD price and reply address matched the booking. The message explicitly said no payment had been collected. This verifies one real delivery; future delivery still depends on the provider and recipient filters.
 
 ## Repeatable checks
 

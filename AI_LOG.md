@@ -18,3 +18,5 @@ Before my defense, I still need to rehearse the application on my presentation c
 ## Follow-up: booking email
 
 After the `final` release was published, I asked for confirmations to be emailed to clients and clarified that they should come from the photographer's email. AI assisted with the SMTP implementation, private sender setup script, booking/review notifications, delivery-status messages, owner-only resending and automated tests. The original application did not have an email sender. A real photographer email and provider authorization are required before claiming live delivery; a fictional test address is insufficient. The frozen release/report describe the earlier version.
+
+I completed private sender authorization. An AI-assisted check then submitted a booking through the live form and verified the resulting confirmation in the destination mailbox. The live result and automated-test limits are recorded in `docs/VERIFICATION.md`.
