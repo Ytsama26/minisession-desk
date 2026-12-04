@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Connect your email · MiniSession Desk{% endblock %}
+{% block content %}
+<div class="email-settings">
+  <div class="page-heading"><div><p class="eyebrow">YOUR PHOTOGRAPHER WORKSPACE</p><h1>Connect your email<span class="accent">.</span></h1><p class="quiet">Send booking confirmations and updates from your own address.</p></div></div>
+  <p><a href="{{ url_for('dashboard') }}">← Back to dashboard</a></p>
+  {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+  <section class="panel email-status" aria-labelledby="connection-heading">
+    <div class="section-heading"><h2 id="connection-heading">Your sender</h2><span class="tag {{ '' if info.connected else 'draft' }}">{{ 'Connected' if info.connected else ('Reconnect needed' if info.reconnect else 'Not connected') }}</span></div>
+    <p class="sender-address">{{ g.user.email }}</p>
+    {% if info.connected %}
+    <p class="quiet">Connected through {{ {'gmail': 'Gmail', 'microsoft': 'Microsoft', 'smtp': 'your SMTP provider'}.get(info.provider, 'your email provider') }}. New booking emails use this address. Each booking shows its delivery status.</p>
+    {% elif info.reconnect %}
+    <p class="quiet">Your provider needs you to connect again. Your bookings remain saved.</p>
+    {% else %}
+    <p class="quiet">Connect your mailbox below using the same address as your photographer account. Bookings are saved even when email is not connected.</p>
+    {% endif %}
+    <div class="actions email-actions">
+      {% if info.connected %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="test"><button class="button outline small" type="submit">Send me a test email</button></form>{% endif %}
+      {% if info.connected or info.reconnect or info.pending %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="disconnect"><button class="text-button" type="submit">Disconnect email</button></form>{% endif %}
+    </div>
+  </section>
+
+  {% if info.pending %}
+  <section class="panel" aria-labelledby="verify-heading">
+    <p class="eyebrow">ONE MORE STEP</p><h2 id="verify-heading">Check your inbox</h2>
+    <p>Enter the six-digit code sent to <strong>{{ g.user.email }}</strong>. Check your spam folder too. The code expires after 10 minutes.</p>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="verify">
+      <div class="field"><label for="verification-code">Verification code</label><input id="verification-code" name="verification_code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required></div>
+      <button class="button" type="submit">Verify and connect</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="panel" aria-labelledby="gmail-heading">
+    <p class="eyebrow">GOOGLE MAIL</p><h2 id="gmail-heading">Gmail</h2>
+    <p>Enable 2-Step Verification on your Google account, then create an <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">app password for MiniSession Desk</a>. Some managed or protected Google accounts do not offer app passwords.</p>
+    <form method="post" class="stack" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="connect"><input type="hidden" name="provider" value="gmail">
+      <div class="field"><label for="gmail-password">Google app password</label><input id="gmail-password" name="smtp_password" type="password" autocomplete="off" maxlength="32" aria-describedby="gmail-help" required><small id="gmail-help">Use the 16-letter app password for {{ g.user.email }}, not your Google account password. Spaces are accepted.</small></div>
+      <button class="button" type="submit">Send verification code</button>
+    </form>
+    <p class="fine-print">Your current connection stays active until the replacement is verified.</p>
+  </section>
+
+  {% if info.microsoft_ready %}
+  <section class="panel" aria-labelledby="microsoft-heading">
+    <p class="eyebrow">MICROSOFT MAIL</p><h2 id="microsoft-heading">Outlook, Hotmail &amp; Microsoft 365</h2>
+    <p>Sign in with Microsoft to allow MiniSession Desk to send booking emails. You enter your password on Microsoft's website. We request your basic account identity and permission to send mail, without access to read your inbox.</p>
+    <form method="post" action="{{ url_for('email_microsoft_start') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button outline" type="submit">Connect with Microsoft</button></form>
+    <p class="fine-print">Choose {{ g.user.email }}. Work or school accounts may require approval from their organization.</p>
+  </section>
+  {% endif %}
+
+  {% if not info.gmail_only %}
+  <section class="panel" aria-labelledby="smtp-heading">
+    <p class="eyebrow">OTHER EMAIL PROVIDERS</p><h2 id="smtp-heading">Connect with SMTP</h2>
+    <p>Use the secure SMTP settings and app password supplied by your email provider. Your account must be allowed to send as {{ g.user.email }}.{% if info.microsoft_ready %} For Outlook or Hotmail, use Microsoft sign-in above.{% endif %}</p>
+    <form method="post" class="stack" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="connect"><input type="hidden" name="provider" value="smtp">
+      <div class="field-pair">
+        <div class="field"><label for="smtp-host">SMTP server</label><input id="smtp-host" name="smtp_host" placeholder="smtp.your-provider.com" maxlength="253" required></div>
+        <div class="field"><label for="smtp-port">Secure connection</label><select id="smtp-port" name="smtp_port"><option value="587">Port 587 · STARTTLS</option><option value="465">Port 465 · TLS</option></select></div>
+      </div>
+      <div class="field"><label for="smtp-username">SMTP username</label><input id="smtp-username" name="smtp_username" value="{{ g.user.email }}" maxlength="254" required></div>
+      <div class="field"><label for="smtp-password">Provider app password</label><input id="smtp-password" name="smtp_password" type="password" autocomplete="off" maxlength="1024" required></div>
+      <button class="button" type="submit">Send verification code</button>
+    </form>
+  </section>
+  {% endif %}
+  <p class="fine-print">Credentials are encrypted on the server. You can disconnect here or revoke access with your provider. Email delivery is subject to your provider's limits and spam filtering. <a href="{{ url_for('privacy') }}">Privacy information</a></p>
+</div>
+{% endblock %}

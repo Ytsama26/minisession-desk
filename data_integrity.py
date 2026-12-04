@@ -34,11 +34,21 @@ def validate_data(data):
             text(record, "id")
             require(record["id"] and record["id"] not in groups[name])
             groups[name][record["id"]] = record
+    google_subjects = set()
     for user in data["users"]:
-        for key in ("name", "email", "password_hash"):
+        for key in ("name", "email"):
             text(user, key)
-        require(user["password_hash"].startswith(("scrypt:", "pbkdf2:"))
-                and len(user["password_hash"].split("$")) == 3)
+        if "google_subject" in user:
+            text(user, "google_subject")
+            subject = user["google_subject"]
+            require(subject.isascii() and 1 <= len(subject) <= 255 and subject not in google_subjects)
+            google_subjects.add(subject)
+        password_hash = user.get("password_hash")
+        if password_hash is None:
+            require("password_hash" in user and "google_subject" in user)
+        else:
+            require(isinstance(password_hash, str) and password_hash.startswith(("scrypt:", "pbkdf2:"))
+                    and len(password_hash.split("$")) == 3)
     for event in data["events"]:
         for key in ("owner_id", "title", "description", "location", "date", "start_time", "end_time"):
             text(event, key)

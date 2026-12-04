@@ -1,73 +1,57 @@
 # Final submission checklist
 
-Project: MiniSession Desk. The implementation was checked against the course requirements on December 1, 2026; publication and documentation status are updated below.
+MiniSession Desk — Yedidia Tshitenge Ntambue — Groundbreaker — solo — Section Q QC.
 
-## Documents reviewed
+## What to submit
 
-- **CourseProject2026.pdf**: final implementation, repository, report, AI-log and defense requirements.
-- **SOEN287_Project_Scope.pdf**: one-person-company MVP scope and public repository. Its original mandatory-deployment wording is updated by the later TA announcement below.
-- **Final Demo – Additional Information**, Saebyeok Chu, November 26, 2026: deployment is optional and eligible for bonus points; questions will assess understanding of the project's code. This later guidance governs the deployment status in this checklist.
-- **MiniSession_Desk_Proposal_Groundbreaker.pdf**, updated September 25: the selected product and promised features.
-- **SOEN287OutlineFall2026(1).pdf**: course context and project weighting/schedule.
-- **Project_Proposal_Stage_Guide.pdf** and **Instructions for submission.docx**: proposal-stage instructions. Their anonymous proposal/pitch formatting does not replace final-report requirements.
+1. **Repository URL:** https://github.com/Ytsama26/minisession-desk
+2. **Graded version:** the `final` tag, https://github.com/Ytsama26/minisession-desk/tree/final
+3. **Four-page PDF:** [Final_Report.pdf](../submission/Final_Report.pdf). It includes the product, architecture diagram, JSON model, security review, four AI examples, limits and run instructions.
+4. **AI log:** [AI_LOG.md](../AI_LOG.md), already in the repository and summarized in the report. Upload it separately only if the Moodle activity requests it.
+5. **Presentation:** [three-slide deck](https://chatgpt.com/space/page_c1fbe578b32c8191abed7f5ee78492b0). Export a PPTX through its UI for an offline copy. The [presentation guide](FINAL_PRESENTATION.md) has both a five-minute plan matching the stated demo slot and the outline's longer alternative.
+6. **Optional deployed application:** https://yedidiat.pythonanywhere.com/
 
-**Report length conflict resolved:** CourseProject2026 asks for about 4–6 pages; the scope says under 5 pages. The prepared report has exactly **4 pages**, with no extra cover page.
+The source ZIP is a local-running backup. GitHub remains the code submission because the course also evaluates commit history. Do not upload private booking data, credentials, virtual environments, dependency folders or backup files.
 
-## Requirement-to-evidence matrix
+## Requirements checked
 
-| Requirement | Evidence in this build | Status |
-| --- | --- | --- |
-| Useful public-facing application | Home, published session pages, guest booking and private receipts | Implemented; local and hosted flows verified |
-| Account registration/login, hashed passwords | Auth routes; Werkzeug scrypt; security tests | Implemented |
-| Authenticated CRUD with owner isolation | Event CRUD, empty-slot CRUD, booking edit/cancel; ownership tests | Implemented |
-| Meaningful JavaScript DOM feature | Schedule preview, time filter, address/price updates | Implemented; DOM checks passed |
-| Validate every submission | POST CSRF, field/schedule validation, signed quote checks | Implemented |
-| JSON/file persistence, no SQL | JsonStore, four related arrays, atomic replacement | Implemented |
-| Prevent double booking; handle times correctly | Locked same-slot and cross-event/gap checks; UTC storage; DST tests | Implemented |
-| Semantic HTML, labeled forms, responsive CSS | 22 rendered pages validated; labels, focus styles and media queries | Implemented; graphical/keyboard rehearsal still needed |
-| Safe errors and secret handling | 400/404/409/413/503 responses; env secrets; debug off; bad map-response tests | Implemented |
-| Organized readable code | Named route/validation/storage/scheduling/routing modules | Implemented |
-| Solo/pair identity in README | Yedidia Tshitenge Ntambue; Groundbreaker; solo | Included; student should confirm spelling/section |
-| Real iterative Git history | Original milestone commits plus actual later fixes | Preserved in the repository |
-| Public GitHub repository and README | https://github.com/Ytsama26/minisession-desk | Published; public read access verified |
-| No secrets/runtime data in repository | .gitignore; package excludes instance, environments and backups | Prepared and checked |
-| Tag/release named final | [`final` release](https://github.com/Ytsama26/minisession-desk/releases/tag/final) identifies the reviewed submission commit | Published at code freeze |
-| Online deployment bonus (optional) | https://yedidiat.pythonanywhere.com/ | Free hosting verified December 3; local fallback retained |
-| PDF report with architecture/data/security/AI/limitations/run | submission/Final_Report.pdf, exactly four pages | Repository/live URLs and verification results included |
-| 3–5 AI examples with judgment | Four examples in [AI_LOG.md](../AI_LOG.md) and the report | Included; implementation and user feedback distinguished |
-| 2–3 supporting slides | Three-slide editable presentation linked below | Prepared |
-| 8–10 minute working-app presentation | Nine-minute script, edge case, security measure, code anchors | Prepared; personal rehearsal pending |
-| Code defense and small live change | [Presentation guide](FINAL_PRESENTATION.md) practice tasks | Personal rehearsal pending |
-| Moodle final submission | Repo URL/report submission and access checks | **Pending; not submitted** |
+| Requirement | Evidence |
+| --- | --- |
+| Public application and booking workflow | Published session pages, booking form and private receipt |
+| Registration/login and protected CRUD | Password hashing, session checks, event/slot/booking management |
+| Per-user isolation | Owner checks on private actions; foreign records return 404 |
+| Dynamic JavaScript | Schedule preview, time filters, address and price updates |
+| Server-side input validation | Fields, schedules, CSRF, map responses and signed quote validation |
+| File/JSON persistence without SQL | Four related record arrays; atomic save and integrity guards |
+| Double-booking and date/time correctness | One-process locked transactions, cross-event gaps, UTC/DST tests |
+| Semantic HTML and responsive CSS | 29 rendered states validated; labels, focus styles and media queries |
+| Tests and error handling | 201 server tests and 52 DOM assertions; handled invalid-input/provider/storage errors |
+| Secrets and production configuration | Private stable keys, encrypted sender credentials, ignored runtime files, debug off |
+| README and meaningful Git history | Team/stack/features/setup documented; existing history retained |
+| Final PDF and AI log | Four pages; four actual correction examples with prompts, outputs and reasons |
+| Slides and code defense | Three slides plus live workflow, conflict, IDOR and code-change practice |
+| Deployment | Free host already verified; optional under the TA's November 26 clarification |
 
-## Changes made during this audit
+CourseProject2026.pdf requires approximately 4–6 report pages; SOEN287_Project_Scope.pdf says under 5. Exactly **four pages** satisfies both. The proposal's core booking and owner-management scope is present. Outbound email and Google login are later extensions, not requirements that replace the core booking flow.
 
-1. Finished the existing automatic-address quote implementation without replacing the project.
-2. Prevented overlapping reservations across events owned by the same photographer, including configured gaps and pending mobile requests.
-3. Added protected empty-slot add/edit/remove actions and booking contact/comment edits, aligning the proposal with the delivered dashboard.
-4. Rejected malformed provider payloads and noncanonical time input; added stored-record/relation checks that fail safely without deleting data.
-5. Added a health check, host/cookie deployment settings, private backup command and deployment packaging.
-6. Replaced stale manual-distance documentation; prepared the report, AI collaboration log and final presentation guide.
+## Version and configuration
 
-## Final delivery and rehearsal
+The user confirmed that the earlier version had **not** been submitted on Moodle and requested updating `final`. Keep the original snapshot available as `final-original-2026-12-03`; the revised `final` should identify the updated source and report. Verify both remote refs before submitting. Do not rewrite development history.
 
-1. Use the latest project copy; reconcile any newer local work before freezing.
-2. Review the implementation, rehearse the walkthrough, and record the completed review in [AI_LOG.md](../AI_LOG.md). Confirm the README name and section.
-3. Keep the published repository up to date and preserve its development history. Set your own Git identity for future changes.
-4. Verify the local booking flow, private dashboard, mobile-width layout and keyboard navigation on the presentation computer. Optional: use the free hosting setup and complete the checks in [DEPLOYMENT.md](DEPLOYMENT.md). No paid hosting is authorized or required.
-5. The verified live URL is in the report/checklist. Keep the report at four pages and recheck it after any later edit. Renew the free web app before January 3, 2027 if it is still needed.
-6. The `final` release identifies the reviewed submission. To inspect that version:
+- Gmail sending is implemented and one actual inbox delivery was verified. At the latest hosted check the sender was disconnected. Use **Dashboard → Connect your email**, complete private Gmail verification, then check a test email before demonstrating sending.
+- Google account sign-in has tested code, but the hosted Google client ID is missing. Its button stays hidden. [Google setup](GOOGLE_SIGNIN.md) and a real sign-in/consent check are needed only to activate that extension.
+- Microsoft mail and unsupported provider choices are hidden while unconfigured.
+- The core password login, dashboard and booking workflow can be submitted and demonstrated without those optional provider connections.
 
-```bash
-git fetch origin --tags
-git show final --stat
-```
+## Actions only the student can complete
 
-Verify that the remote tag targets the reviewed commit. Once published, preserve it; check which version was submitted before changing the frozen submission.
+1. Read the report and AI log; confirm the name/section and that the first-person statements accurately describe your requests and actions.
+2. Open Moodle's **Course Project Final Submission** activity. The outline gives **December 3, 2026**; confirm the exact closing time and whether the activity is accepting submissions. No extension or submission receipt has been verified here.
+3. Paste the repository URL, upload the four-page PDF, and add any separate files explicitly requested by that activity. If a submission button follows “Save changes,” complete it. Verify the status and keep the receipt. **Nothing has been submitted to Moodle by this assistant.**
+4. Rehearse on the presentation computer: launch, register/sign in, publish a future event, book from another session, demonstrate a duplicate conflict and owner isolation. Check narrow layout, keyboard focus and persistence after restart. Automated tests do not establish your personal code understanding.
+5. Be ready to explain and change the code yourself. Start with `public_event`, `owner_conflict`, `JsonStore.transaction`, ownership checks and signed travel quotes.
+6. Keep free hosting available if needed for grading. The last observed expiry was January 3, 2027; use **Run until 1 month from today** in PythonAnywhere before expiry. No paid upgrade is needed.
 
-7. Submit the repository URL and PDF report through Moodle by December 3, 2026. Confirm the exact closing time on Moodle.
-8. Open the running local application (or a verified hosted copy) and three supporting slides for the defense. Rehearse a 9-minute run, leaving the rest for questions.
+## Sources reviewed
 
-Presentation: https://chatgpt.com/space/page_c1fbe578b32c8191abed7f5ee78492b0
-
-The repository, report, `final` release and optional free deployment are prepared. Personal rehearsal, the defense and Moodle submission remain.
+CourseProject2026.pdf (Sections 2, 4, 6–7); SOEN287_Project_Scope.pdf; MiniSession_Desk_Proposal_Groundbreaker.pdf; the supplied TA announcement, **Final Demo – Additional Information**, November 26, 2026. The announcement makes deployment optional for bonus points. Assignment 1–3 exercise packages and proposal/pitch submission instructions are separate deliverables, not extra final-project uploads.

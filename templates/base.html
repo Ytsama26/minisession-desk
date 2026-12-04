@@ -8,6 +8,7 @@
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
   <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block extra_head %}{% endblock %}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>

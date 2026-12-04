@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from html5validator import Validator
 from test_app import account, event, book, create_app
 from test_travel import mobile_event, mobile_booking, stored, review, configure_mapping, REVISED
+from google_signin import GoogleSignIn
 
 
 def main():
@@ -23,8 +24,28 @@ def main():
         pages = {name: guest.get(path) for name, path in [
             ("home-empty", "/"), ("login", "/login"), ("register", "/register"),
             ("privacy", "/privacy"), ("error", "/missing")]}
+        app.extensions["google_signin"] = GoogleSignIn("123456789-html-check.apps.googleusercontent.com", enabled=False)
+        pages["google-login"] = guest.get("/login")
+        pages["google-register"] = guest.get("/register")
+        pages["google-privacy"] = guest.get("/privacy")
         owner = account(app)
         pages["dashboard-empty"] = owner.get("/dashboard")
+        pages["email-settings"] = owner.get("/settings/email")
+        service = app.extensions["email_service"]
+        service.gmail_only = True
+        pages["email-settings-free-host"] = owner.get("/settings/email")
+        service.gmail_only = False
+        import time
+        photographer = app.extensions["store"].read()["users"][0]
+        with service.vault.transaction() as connections:
+            connections["pending"][photographer["id"]] = {"expires": time.time() + 600}
+        pages["email-settings-verification"] = owner.get("/settings/email")
+        with service.vault.transaction() as connections:
+            connections["pending"] = {}
+            connections["accounts"][photographer["id"]] = {"provider": "gmail", "email": photographer["email"], "status": "connected"}
+        pages["email-settings-connected"] = owner.get("/settings/email")
+        with service.vault.transaction() as connections:
+            connections["accounts"] = {}
         pages["new-event"] = owner.get("/events/new")
         item = event(app, owner)
         pages["home"] = guest.get("/")

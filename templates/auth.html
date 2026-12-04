@@ -1,15 +1,30 @@
 {% extends 'base.html' %}
 {% block title %}{{ 'Create an account' if mode == 'register' else 'Sign in' }} · MiniSession Desk{% endblock %}
+{% block extra_head %}
+{% if google %}
+<script src="{{ url_for('static', filename='js/google-signin.js') }}" defer></script>
+<script src="https://accounts.google.com/gsi/client" defer></script>
+{% endif %}
+{% endblock %}
 {% block content %}
 <div class="auth-layout"><section class="auth-intro"><p class="eyebrow">YOUR CREATIVE BUSINESS, SIMPLIFIED</p><h1>{{ 'A little less admin.' if mode == 'register' else 'Back to your next great session.' }}</h1><p class="lede">{{ 'Create a photographer account to plan session days, manage bookings, and share your availability.' if mode == 'register' else 'Your session days and client bookings are waiting in your private dashboard.' }}</p><div class="auth-art" aria-hidden="true"><span>Focus on<br><em>the moment.</em></span></div></section>
-<section class="panel auth-panel"><p class="eyebrow">PHOTOGRAPHER ACCESS</p><h2>{{ 'Create your account' if mode == 'register' else 'Welcome back' }}</h2>
+<section class="panel auth-panel"><p class="eyebrow">PHOTOGRAPHER ACCESS</p><h2>{{ 'Link your Google account' if google_pending else ('Create your account' if mode == 'register' else 'Welcome back') }}</h2>
 {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+{% if google_pending %}<p class="notice info">You already have a MiniSession Desk account for {{ google_pending.email }}. Enter its password once to link Google and keep your existing sessions and bookings.</p>{% endif %}
+{% if google %}
+<div class="google-signin" aria-label="Google sign-in">
+  <div id="g_id_onload" data-client_id="{{ google.client_id }}" data-callback="onMiniSessionGoogleSignIn" data-nonce="{{ google.nonce }}" data-auto_prompt="false" data-auto_select="false" data-ux_mode="popup" data-use_fedcm_for_button="true"></div>
+  <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="{{ 'signup_with' if mode == 'register' else 'signin_with' }}" data-shape="pill" data-logo_alignment="left"></div>
+  <form id="google-signin-form" method="post" action="{{ url_for('google_login') }}" hidden><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="credential"></form>
+</div>
+<p class="auth-divider"><span>or {{ 'create an account' if mode == 'register' else 'sign in' }} with email</span></p>
+{% endif %}
 <form method="post" class="stack">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 {% if mode == 'register' %}<div class="field"><label for="name">Your name</label><input id="name" name="name" maxlength="80" autocomplete="name" required value="{{ request.form.get('name', '') }}"></div>{% endif %}
-<div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required value="{{ request.form.get('email', '') }}"></div>
+<div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required value="{{ google_pending.email if google_pending else request.form.get('email', '') }}" {% if google_pending %}readonly{% endif %}></div>
 <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" {% if mode == 'register' %}minlength="10" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %} maxlength="128" required>{% if mode == 'register' %}<small>At least 10 characters. Use a unique password.</small>{% endif %}</div>
 {% if mode == 'register' %}<div class="field"><label for="confirm-password">Confirm password</label><input id="confirm-password" name="confirm_password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required></div>{% endif %}
-<button class="button full" type="submit">{{ 'Create account' if mode == 'register' else 'Sign in' }} <span aria-hidden="true">↗</span></button>
+<button class="button full" type="submit">{{ 'Link Google and sign in' if google_pending else ('Create account' if mode == 'register' else 'Sign in') }} <span aria-hidden="true">↗</span></button>
 </form><p class="quiet">{% if mode == 'register' %}Already registered? <a href="{{ url_for('login') }}">Sign in</a>{% else %}New here? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}</p><p class="fine-print">Your account gives you a private workspace to manage your sessions.</p></section></div>
 {% endblock %}

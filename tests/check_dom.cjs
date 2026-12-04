@@ -101,5 +101,21 @@ const quote = (local = false) => ({ quote_token: "signed-fixture", quote: {
     equal(c.$("travel-quote-token").value, "");
     c.dom.window.close();
   }
-  console.log(`${checks} DOM assertions passed against four rendered page states.`);
+  const g = setup(pages.googleLogin);
+  g.w.eval(readFileSync("static/js/google-signin.js", "utf8"));
+  const googleForm = g.$("google-signin-form");
+  let submissions = 0;
+  googleForm.submit = () => { submissions++; };
+  g.w.onMiniSessionGoogleSignIn(null);
+  g.w.onMiniSessionGoogleSignIn({credential: ""});
+  equal(submissions, 0);
+  g.w.onMiniSessionGoogleSignIn({credential: "fictional-id-token"});
+  equal(submissions, 1);
+  equal(googleForm.method, "post");
+  equal(new URL(googleForm.action).pathname, "/auth/google");
+  equal(googleForm.elements.namedItem("credential").value, "fictional-id-token");
+  equal(googleForm.elements.namedItem("csrf_token").value.length > 0, true);
+  equal(g.w.location.href.includes("fictional-id-token"), false);
+  g.dom.window.close();
+  console.log(`${checks} DOM assertions passed against five rendered page states.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

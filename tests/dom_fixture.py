@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from test_app import create_app, account, event
 from test_travel import configure_mapping, mobile_event, mobile_booking, stored
+from google_signin import GoogleSignIn
 
 with TemporaryDirectory() as directory:
     app = create_app({"TESTING": True, "SECRET_KEY": "dom-fixture-only",
@@ -22,4 +23,6 @@ with TemporaryDirectory() as directory:
     mobile_booking(app, visitor, mobile)
     booking = stored(app)
     pages["review"] = owner.get(f"/bookings/{booking['id']}/review").get_data(as_text=True)
+    app.extensions["google_signin"] = GoogleSignIn("123456789-dom-check.apps.googleusercontent.com", enabled=False)
+    pages["googleLogin"] = visitor.get("/login").get_data(as_text=True)
     print(json.dumps(pages))

@@ -11,3 +11,6 @@ __pycache__
 *.log
 *.bundle
 submission
+email-connections.enc
+smtp-accounts.json
+session-key

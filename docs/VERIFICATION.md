@@ -1,6 +1,6 @@
-# Final verification record
+# Verification record
 
-AI-assisted application verification completed on **December 1, 2026**, on Linux with Python 3.12. The automated checks used temporary fictional data. Existing user records were not reset or published.
+Historical baseline: AI-assisted application verification completed on **December 1, 2026**, on Linux with Python 3.12. The automated checks used temporary fictional data. Existing user records were not reset or published.
 
 | Check | Observed result |
 | --- | --- |
@@ -37,12 +37,31 @@ The route check used public municipal addresses: 275 Rue Notre-Dame Est, Montré
 
 ## Booking email follow-up: December 3, 2026
 
-This enhancement follows the frozen `final` release; the earlier report and release remain unchanged.
+Historical email baseline, before the revised final submission.
 
 - **135 server tests passed**, including 21 new email cases with a fake SMTP transport. These verify the actual sender/recipient and reply address, TLS before authentication, saved bookings before sending, no JSON lock during SMTP, pending/revised/confirmed messages, recipient validation, failure handling, owner/CSRF checks, resend cooldowns and duplicate suppression. No real client mail was sent by automated tests.
 - **22 rendered HTML states passed** with zero reported issues. The unchanged JavaScript's **45 DOM assertions passed** using the existing local test dependency installation.
 - Live SMTP authentication over TLS succeeded after private sender authorization. The settings were saved outside the repository and activated by a web-worker reload.
 - A booking submitted through the live public form generated a confirmation, and the receipt reported a successful send. The received message was independently located in the destination mailbox. Its sender, recipient, booking reference, session, date, Montréal time, location, CAD price and reply address matched the booking. The message explicitly said no payment had been collected. This verifies one real delivery; future delivery still depends on the provider and recipient filters.
+
+## Revised submission verification: December 3, 2026
+
+The email-connection and Google-login changes are included in the revised submission. The earlier results below are historical baselines.
+
+| Current check | Observed result |
+| --- | --- |
+| Server regressions | **201 passed** on Python 3.12, using temporary fictional data and fake provider calls. |
+| Rendered HTML | **29 page states, zero reported issues**, including configured Google login/register and email settings. |
+| DOM | **52 assertions passed against five rendered states**; callback credentials use a CSRF-protected POST rather than a URL. |
+| Google checks | Real locally signed JWTs exercise signature, audience, issuer, expiry and nonce verification; account linking requires an existing password and replay attempts fail. This is not a live Google consent test. |
+| Sender checks | Encrypted storage, mailbox verification, TLS/public-host checks, ownership, send failures, cooldowns and disconnect/callback races are covered. Microsoft calls are simulated. |
+| Hosted update | The updated files were installed with a private rollback backup. Booking JSON, encrypted email settings and private configuration hashes were unchanged by deployment. The sign-in page loaded after reload. |
+| Provider configuration | Google public certificates are reachable from the free host. Google client registration is incomplete, so Google login is hidden. Microsoft/unsupported SMTP choices are hidden. |
+| Mail state | A real Gmail self-test and client confirmation were received earlier. The vault subsequently showed no connected sender before the latest code update; it was preserved without re-importing disconnected credentials. Reconnect privately and confirm receipt before a new live email demonstration. |
+| Documents | Revised report rebuilt to exactly four pages and all four rendered pages visually checked; the existing three-slide deck was inspected and remains usable. |
+| Source hygiene | Delivery excludes private data, vaults, keys, environment files, dependency directories and Git internals. The ignore rules explicitly cover common sender-secret filenames. |
+
+No account passwords, provider credentials, client addresses or real booking data are included in the submission package.
 
 ## Repeatable checks
 

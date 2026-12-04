@@ -3,9 +3,9 @@
 {% block content %}
 <div class="page-heading"><div><p class="eyebrow">YOUR PHOTOGRAPHER WORKSPACE</p><h1>Hello, {{ g.user.name }}<span class="accent">.</span></h1><p class="quiet">A clear view of your days, slots and bookings.</p></div><a class="button" href="{{ url_for('new_event') }}">+ Create session day</a></div>
 {% if email_configured(g.user.email) %}
-<p class="notice info">Booking emails are configured to send from {{ g.user.email }}. Check each booking for its delivery status.</p>
+<p class="notice info">Booking emails are configured to send from {{ g.user.email }}. Check each booking for its delivery status. <a href="{{ url_for('email_settings') }}">Manage email connection</a></p>
 {% else %}
-<p class="notice info">Booking emails are not connected for {{ g.user.email }}. Ask the site operator to connect this email account so clients can receive confirmations from you.</p>
+<p class="notice info">Booking emails are not connected for {{ g.user.email }}. <a href="{{ url_for('email_settings') }}">Connect your email</a> so clients can receive confirmations from you.</p>
 {% endif %}
 <div class="stats"><div><span>Session days</span><strong>{{ events|length }}</strong></div><div><span>Reservations</span><strong>{{ total_bookings }}</strong></div><div><span>Your workspace</span><strong class="stat-text">Private to you <span class="dot"></span></strong></div></div>
 <div class="section-heading"><h2>Your session days</h2><form method="post" action="{{ url_for('sample_event') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button" type="submit">+ Use portrait template</button></form></div>

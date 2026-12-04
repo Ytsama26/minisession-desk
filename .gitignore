@@ -14,3 +14,6 @@ build/
 dist/
 *.log
 *.bundle
+email-connections.enc
+smtp-accounts.json
+session-key

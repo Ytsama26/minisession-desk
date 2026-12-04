@@ -1,12 +1,28 @@
 # Final presentation and code defense
 
-Target: **9 minutes**, leaving the remaining session for questions. The course asks for the running application, an edge case, a security measure and 2–3 supporting slides. Slide deck: https://chatgpt.com/space/page_c1fbe578b32c8191abed7f5ee78492b0 . It has three slides; export a local copy from its UI before presenting if needed.
+Use the **five-minute plan** for the shorter demo slot you were given. The course outline describes an 8–10 minute defense, so a nine-minute alternative is retained below. Both show a running application, an edge case, a security measure and 2–3 supporting slides. Slide deck: https://chatgpt.com/space/page_c1fbe578b32c8191abed7f5ee78492b0 . It has three slides; export a local PPTX from its UI if needed.
 
 ## Before the session
 
 The TA's November 26, 2026 announcement confirms that online deployment is optional for bonus points. The free hosted application is **https://yedidiat.pythonanywhere.com/**. Demonstrating the running local application remains valid; code questions are required. Keep the local copy ready. The hosted version has separate accounts and records, so create your presentation account and events there before the session.
 
 Start the app and check it on the actual presentation computer. Use two separate browser sessions: owner in a normal window, client in incognito. Create an event at a future date and keep two client tabs on its public form. Prepare a second owner for the ownership demonstration. Use fictional data. Keep source files open in an editor. If mobile routing is unavailable, demonstrate its clear failure state and use fixed-venue booking for the main working flow; do not invent a route result.
+
+## Five-minute sequence
+
+Prepare the future event, owner account and two client tabs beforehand; do not spend the slot creating accounts.
+
+| Time | Action and explanation |
+| --- | --- |
+| 0:00–0:25 | Slide 1: the photographer publishes times; clients reserve a session and provide private instructions. |
+| 0:25–1:25 | Show the running owner dashboard and public event; filter times and submit a booking with comments. Show the receipt and owner record. |
+| 1:25–2:05 | Submit the stale second tab for the same time. Show the conflict and explain that the server checks availability inside a locked transaction. |
+| 2:05–2:40 | In a second photographer's session, open the first owner's Manage URL. Show 404 and explain per-user authorization. |
+| 2:40–3:20 | Show the prepared client-location event and automatic address/price update. Explain pending review and approval of changed terms. |
+| 3:20–4:00 | Slide 2: browser, Flask and JSON; explain one-process storage and separate provider calls. |
+| 4:00–5:00 | Slide 3 and code: point to public_event, owner_conflict and transaction. Explain the double-booking fix, signed price checks and current limitations. |
+
+Email is an optional short addition only after connecting the sender and confirming a test receipt. Do not spend the five minutes setting up provider accounts. Google sign-in is not active until the operator configures its client ID.
 
 ## Nine-minute sequence
 
@@ -48,7 +64,7 @@ Start the app and check it on the actual presentation computer. Use two separate
 
 **What happens on a corrupt file or map outage?** A handled error. Existing storage is not reset and the app does not invent free travel.
 
-**What remains limited?** One process, provider availability/accuracy, manual feasibility review, no payments/reset flow, no general rate limiting, session-bound receipts and pending reservations with no automatic expiry. The published `final` release has no email sender. The subsequent email enhancement requires the photographer's authorized sender account; check a real inbox before claiming delivery works. Deployment and graphical rehearsal must be described truthfully.
+**What remains limited?** One process, provider availability/accuracy, manual feasibility review, no payments/reset flow, no general rate limiting, session-bound receipts and pending reservations with no automatic expiry. Email requires the photographer's connected sender; check a real inbox before claiming delivery works. Google login has tested code but is hidden until a client ID is configured and the real consent flow is verified. Deployment and graphical rehearsal must be described truthfully.
 
 ## Practice one small live change
 
