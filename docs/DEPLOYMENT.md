@@ -1,14 +1,12 @@
-# Optional free deployment
+# Deployment
 
-The TA announcement **Final Demo – Additional Information**, dated **November 26, 2026**, says online deployment is optional and eligible for bonus points. This updates the older scope PDF. The application can be demonstrated locally using `START_WINDOWS.cmd` or `python run.py`.
+**Live application: https://yedidiat.pythonanywhere.com/**. The application runs on PythonAnywhere's free Beginner plan. HTTPS, account registration, fixed/mobile bookings, duplicate conflicts, privacy, automatic mapping and persistence after a web-worker reload were verified on **December 3, 2026**. See [VERIFICATION.md](VERIFICATION.md) for the checks and limits.
 
-**Live application: https://yedidiat.pythonanywhere.com/**. The hosting budget is **$0**, using PythonAnywhere's Beginner account. HTTPS, account registration, fixed/mobile bookings, duplicate conflicts, privacy, automatic mapping and persistence after a web-worker reload were verified on **December 3, 2026**. See [VERIFICATION.md](VERIFICATION.md) for the actual checks and limits. Keep the local copy ready for the presentation.
-
-The current Web tab expiry is **January 3, 2027**. Before that date, sign in and click **Run until 1 month from today**; repeat monthly while the site is needed for grading. This renewal does not require an upgrade. Hosted accounts and bookings are separate from any local JSON data.
+The last observed Web tab expiry was **January 3, 2027**. Sign in and click **Run until 1 month from today** before expiry; repeat monthly to keep the site online. Hosted accounts and bookings are separate from any local JSON data.
 
 ## PythonAnywhere Beginner account
 
-Official information checked December 3, 2026: the free account provides one Python web application, one worker, 512 MiB of persistent file storage, HTTPS on the assigned PythonAnywhere domain, and restricted outbound access. The web application has a one-month expiry; renew it from the dashboard when required to keep it available for grading.
+Official information checked December 3, 2026: the free account provides one Python web application, one worker, 512 MiB of persistent file storage, HTTPS on the assigned PythonAnywhere domain, and restricted outbound access. The web application has a one-month expiry and must be renewed from the dashboard.
 
 The free outbound allowlist includes `photon.komoot.io` and `router.project-osrm.org`. The app's default `routing.openstreetmap.de` host is not listed, so the hosted app uses the compatible OSRM endpoint below through an environment setting. Live hosted lookup returned a free Montréal quote and a 138.5 km route to Trois-Rivières. Future deployments should repeat these checks because external mapping services can fail.
 
@@ -73,7 +71,7 @@ application = create_app()
 ```
 
 6. Leave the free plan at **one web worker**. In the Web tab, enable **Force HTTPS**, save, and reload. Keep the default Flask static route, or map only `/static/` to `/home/YOUR_USERNAME/minisession-desk/static`. Never expose the data or settings directories.
-7. Perform the checks below. If free hosting cannot run the full application reliably, use the local version; paid hosting is not needed for the final demo.
+7. Run the hosted verification checks below after deployment or configuration changes.
 
 ## Hosted verification and future redeployments
 
@@ -82,13 +80,13 @@ application = create_app()
 - Check another owner's access is refused and a private receipt is not visible in an unrelated browser session.
 - Calculate travel to a complete Greater Montréal address and an outside-region address. Verify the resolved address and fee. A provider failure must show an error rather than guessed distance or free travel.
 - Reload the web application, sign in again and verify the same account, event and booking remain. JSON is stored outside the checkout in `~/minisession-data/data.json`.
-- Check phone-width layout and keyboard navigation. Record actual results and the public URL in the report/checklist only after these checks pass.
+- Check phone-width layout and keyboard navigation.
 
-Keep private backups outside the repository using `scripts/backup_data.py`. Use one process/one worker: the JSON lock does not coordinate multiple processes. Keep the local project and its private data available for the presentation.
+Keep private backups outside the repository using `scripts/backup_data.py`. Use one process/one worker: the JSON lock does not coordinate multiple processes.
 
 ## Booking confirmation emails
 
-This feature is included in the revised submission. PythonAnywhere's free host can reach Gmail SMTP: an encrypted connection to `smtp.gmail.com:587` was verified on December 3, 2026. No paid email service is required. Gmail account limits and spam filtering still apply.
+PythonAnywhere's free host can reach Gmail SMTP: an encrypted connection to `smtp.gmail.com:587` was verified on December 3, 2026. Gmail account limits and spam filtering still apply.
 
 Photographers now manage their own connection from **Dashboard → Connect your email**. Gmail setup uses a Google app password and a verification code sent to the same registered mailbox. The page provides test-email and disconnect controls, and keeps credentials encrypted outside the booking data. Existing private Gmail configurations are migrated once, preserving authorized senders.
 
@@ -100,7 +98,7 @@ Bookings are saved before email delivery, and network calls run outside the JSON
 
 On a host with persistent writable storage, `python serve.py` runs one Waitress process. Set a permanent environment secret, `COOKIE_SECURE=1`, `URL_SCHEME=https`, the exact `TRUSTED_HOSTS`, and `DATA_PATH` on persistent storage. The host may supply `HOST` and `PORT`. The optional Dockerfile supplies a non-root container but has not been built here.
 
-Render's free web service loses local-file changes on restart, redeploy and idle shutdown; a persistent disk requires paid compute. It is therefore not the chosen free option for this JSON application. No paid upgrade is required or selected.
+Hosts with ephemeral filesystems cannot retain this application's JSON data across restarts. Use persistent storage and one application process.
 
 ## Official references
 

@@ -7,7 +7,7 @@ A booking application for independent photographers. Photographers publish sessi
 
 **Live application:** [yedidiat.pythonanywhere.com](https://yedidiat.pythonanywhere.com/). It runs on PythonAnywhere's free Beginner plan. HTTPS, booking/privacy controls, automatic travel pricing and persistence after a web-worker reload were verified on December 3, 2026. Register a photographer account to create your own events; local accounts and bookings are separate from the hosted version.
 
-Repository: [Ytsama26/minisession-desk](https://github.com/Ytsama26/minisession-desk). The TA's November 26 announcement makes deployment optional for bonus points; the local application remains a presentation fallback. Use the [`final` tag](https://github.com/Ytsama26/minisession-desk/tree/final) for the submission snapshot. See the [submission checklist](docs/SUBMISSION_CHECKLIST.md). The [AI collaboration log](AI_LOG.md) records four representative requests, outputs and corrections, with the scope of assistance stated.
+Repository: [Ytsama26/minisession-desk](https://github.com/Ytsama26/minisession-desk). The [`final` release](https://github.com/Ytsama26/minisession-desk/releases/tag/final) contains the application source and report. The [AI collaboration log](AI_LOG.md) records four representative requests, outputs and corrections.
 
 ## Stack and features
 
@@ -40,7 +40,7 @@ If `py` is missing, use `python` instead of `py -3`. Activation is unnecessary. 
 
 Run `bash START_MAC_LINUX.sh`, or create a virtual environment, install `requirements.txt` and run `python run.py`. Open http://127.0.0.1:5000. Stop with Ctrl+C. Run only one server process against a data file.
 
-There are no built-in credentials. Register your own photographer account. **Use portrait template** creates six slots three days ahead. Open its public page in an incognito window to act as a client. Use fictional details for rehearsals.
+There are no built-in credentials. Register your own photographer account. **Use portrait template** creates six slots three days ahead. Open its public page in a separate browser session to try the client booking flow with test data.
 
 ## Automatic travel pricing
 
@@ -62,7 +62,7 @@ Fixed bookings confirm immediately. Mobile bookings reserve the slot as `pending
 
 When the photographer's email account is connected, the app sends booking details from that exact address after saving the reservation, and sends updates after review or client approval. Pending requests are explicitly labelled as pending. Failures leave the booking intact and show an email warning; the owner can resend from Manage. Connect each sender privately using [the email setup instructions](docs/DEPLOYMENT.md#booking-confirmation-emails). A test address such as `alex@power.test` cannot send real mail. SMTP acceptance does not guarantee inbox delivery.
 
-The revised submission includes email connections and the tested Google sign-in implementation. Google sign-in is **not active on the hosted site**: its Google client ID is still missing. Email/password login works independently. Google login does not authorize sending Gmail; photographers connect their sender separately. See [Google setup](docs/GOOGLE_SIGNIN.md) and [email setup](docs/EMAIL_SETUP.md). Unsupported provider choices are hidden.
+The application includes email connections and optional Google sign-in. Google sign-in is **not active on the hosted site**: its Google client ID is still missing. Email/password login works independently. Google login does not authorize sending Gmail; photographers connect their sender separately. See [Google setup](docs/GOOGLE_SIGNIN.md) and [email setup](docs/EMAIL_SETUP.md). Unsupported provider choices are hidden.
 
 Gaps prevent overlapping reservations but do not optimize driving time between different venues. The photographer checks that during review. Pending requests hold their slots until resolved or cancelled.
 
@@ -80,7 +80,7 @@ Gaps prevent overlapping reservations but do not optimize driving time between d
 | `microsoft_mail.py`, `google_signin.py` | Optional Microsoft mail authorization and verified Google account login |
 | `templates/`, `static/` | Escaped HTML, responsive styling and DOM interactions |
 | `tests/`, `scripts/` | Regression checks, HTML validation and private backups |
-| `docs/` | Deployment instructions, verification results, submission checklist and presentation guide |
+| `docs/` | Deployment, email and Google sign-in setup, and verification results |
 | `submission/`, `scripts/build_report.py` | Final PDF and the fonts/source needed to rebuild it; optional for running the app |
 
 `instance/data.json` holds `users`, `events`, `slots`, `bookings`. A user owns events, an event owns slots, and a booking references its event and unique slot. A Google-linked user also has a unique `google_subject`; only Google-only accounts may have a null password hash. Sender credentials are encrypted in a separate private file. IDs are random UUIDs; money is cents, distance is tenths of kilometres, timestamps are UTC. All displayed appointment times use `America/Toronto`. Ambiguous/nonexistent DST times are rejected.
@@ -103,18 +103,18 @@ Stop the old server and keep a private backup. Extract this package separately, 
 
 This validates a snapshot and refuses to overwrite existing files. Keep backups private and off the host. Restore only with the server stopped: preserve the current file, copy a known-good backup to the configured data path, restart and verify `/health` and the dashboard.
 
-## Verification and final submission
+## Verification and project report
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-[Verification results](docs/VERIFICATION.md) record completed checks and their limits. The [presentation guide](docs/FINAL_PRESENTATION.md) contains the nine-minute flow and defense notes. The [four-page report](submission/Final_Report.pdf) includes the architecture, security review and AI collaboration examples.
+[Verification results](docs/VERIFICATION.md) record completed checks and their limits. The [four-page report](submission/Final_Report.pdf) includes the architecture, security review and AI collaboration examples.
 
-[Deployment instructions](docs/DEPLOYMENT.md) document the verified free PythonAnywhere setup. Renew the free web app from its Web tab before **January 3, 2027**, then monthly if it is still needed. The local launchers above remain the presentation fallback.
+[Deployment instructions](docs/DEPLOYMENT.md) document the PythonAnywhere setup. The free web app's last observed expiry was **January 3, 2027**; renew it from the Web tab to keep the site online.
 
-Clone this repository to get the source and its development history. See the [submission checklist](docs/SUBMISSION_CHECKLIST.md) for the `final` version, presentation rehearsal and Moodle submission. Hosting is optional and is not a prerequisite for submission.
+Clone this repository to get the source and its development history, or download the source ZIP from the release page.
 
 Photographers can use **Dashboard → Connect your email** to configure booking emails. See [email setup and provider limits](docs/EMAIL_SETUP.md).
 

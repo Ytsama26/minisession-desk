@@ -1,4 +1,4 @@
-"""Regression cases found while comparing the final build with the project scope."""
+"""Regression coverage for storage integrity, availability and input handling."""
 import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
